@@ -129,7 +129,7 @@ body{ background:var(--bg); color:var(--ink); font-family:Georgia,"Gelasio",seri
 .bcap{ font-size:14px; color:var(--ink); line-height:1.45 }
 .bastempty{ font-size:13px; color:var(--soft) }
 .tool.priv{ display:none } body.canedit .tool.priv{ display:flex }
-.wxstrip{ margin:2px 0 14px } .wxrow{ display:flex; gap:8px } .wxc{ flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; padding:9px 4px; border:1px solid var(--bord); border-radius:12px; background:var(--card) } .wxi{ color:var(--soft); line-height:0 } .wxi svg{ width:22px; height:22px; display:block } .wxp{ font-size:11px; color:var(--soft); letter-spacing:.04em; text-transform:uppercase } .wxt{ font-size:16px; font-weight:600; color:var(--ink) } .wxlab{ text-align:center; font-size:11px; color:var(--soft); margin-top:6px; letter-spacing:.03em } .wxstrip.live .wxlab{ color:var(--ac) }
+.wxstrip{ margin:0 0 10px } .wxrow{ display:flex; gap:6px } .wxc{ flex:1; display:flex; flex-direction:row; align-items:center; justify-content:center; gap:7px; padding:7px 4px; border:1px solid var(--bord); border-radius:10px; background:var(--card) } .wxi{ color:var(--soft); line-height:0 } .wxi svg{ width:19px; height:19px; display:block } .wxtx{ display:flex; flex-direction:column; line-height:1.1 } .wxp{ font-size:9px; color:var(--soft); letter-spacing:.03em; text-transform:uppercase } .wxt{ font-size:14px; font-weight:600; color:var(--ink) } .wxlab{ text-align:center; font-size:10px; color:var(--soft); margin-top:3px; letter-spacing:.03em } .wxstrip.live .wxlab{ color:var(--ac) }
 </style>
 </head>
 <body>
@@ -622,7 +622,7 @@ function rCoda(p){ return pg(p,`<div class="codapage"><div class="comp" style="c
 function rMarcos(p){ let odd=0; const body=p.d.items.map(it=>album(it.img,it.cap||it.title,it.desc,odd++,null,it.key)).join('');
   return pg(p,`<div class="ph2"><h1>${p.c==='EUA'?'Estados Unidos':p.c}</h1><div class="sub2">os momentos</div></div><div class="seq">${body}</div>`); }
 function rDay(p,i){ const d=p.d; const wk=d.dow.split('\u00b7')[0].trim(); const pp=d.dow.split('\u00b7')[1].trim().split(/\s+/); const num=pp[0], mo=pp[1];
-  const look=LOOKS[dkey(d.dow)]; const chip=(p.e&&COF[p.e]==='Japão')?`<span class="etapa">${p.e}</span>`:'';
+  const look=LOOKS[dkey(d.dow)]; const chip='';
   let odd=0; const body=d.seq.map(it=>{
     if(it.kind==='stop'&&it.img) return album(it.img,it.cap||it.title,it.desc,odd++,it.time,it.key);
     if(it.kind==='stop') return `<div class="ritem"><span class="ri">${ICON.pin}</span><span class="rt">${it.time||''}</span><span><b>${it.title}</b>${it.desc?' — '+it.desc:''}</span></div>`;
@@ -631,7 +631,7 @@ function rDay(p,i){ const d=p.d; const wk=d.dow.split('\u00b7')[0].trim(); const
     return `<div class="ritem"><span class="ri">${ICON[it.mode]||ICON.move}</span><span class="rt">${it.time||''}</span><span>${it.text}${it.opt?` <span class="opt">${it.opt}</span>`:''}</span></div>`;
   }).join('');
   const tools=`<div class="tools">${look&&HAVE_LOOKS?`<div class="tool priv" onclick="openLook(${i})">${ICON.look}</div>`:''}<div class="tool priv" onclick="openPend(${i})">${ICON.pend}</div><div class="tool robtn" onclick="toggleRot(this)">${ICON.rot}</div></div>`;
-  return pg(p,`<div class="ph"><div class="num">${num}<div class="mo">${mo}</div></div><div class="mid"><div class="dow">${wk}</div><h1>${d.title}</h1><div class="where">${d.city}</div>${chip}</div>${tools}</div><div class="tagline">${d.tagline}</div>${d.weather?`<div class="wxstrip" data-wk="${dkey(d.dow)}"><div class="wxrow">${d.weather.map(w=>`<div class="wxc" data-k="${w.k}"><span class="wxi">${WICON[w.ic]||WICON.cloud}</span><span class="wxp">${w.per}</span><span class="wxt">${w.t}</span></div>`).join('')}</div><div class="wxlab">m\u00e9dia para a data</div></div>`:''}<div class="seq">${body}</div>`); }
+  return pg(p,`<div class="ph"><div class="num">${num}<div class="mo">${mo}</div></div><div class="mid"><div class="dow">${wk}</div><h1>${d.title}</h1><div class="where">${d.city}</div>${chip}</div>${tools}</div><div class="tagline">${d.tagline}</div>${d.weather?`<div class="wxstrip" data-wk="${dkey(d.dow)}"><div class="wxrow">${d.weather.map(w=>`<div class="wxc" data-k="${w.k}"><span class="wxi">${WICON[w.ic]||WICON.cloud}</span><span class="wxtx"><span class="wxp">${w.per}</span><span class="wxt">${w.t}</span></span></div>`).join('')}</div><div class="wxlab">m\u00e9dia para a data</div></div>`:''}<div class="seq">${body}</div>`); }
 
 const deck=document.getElementById('deck');
 deck.innerHTML = pages.map((p,i)=> p.k==='cover'?rCover(p): p.k==='etapa'?rEtapa(p): p.k==='enso'?rEnso(p): p.k==='marcos'?rMarcos(p): p.k==='coda'?rCoda(p): rDay(p,i)).join('');
