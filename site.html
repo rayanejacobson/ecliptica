@@ -37,7 +37,7 @@ body{ background:var(--bg); color:var(--ink); font-family:Georgia,"Gelasio",seri
 .divider .ddates{ font-size:12px; letter-spacing:2px; text-transform:uppercase; color:var(--gold); margin-top:10px }
 .divider .depi{ font-size:16px; line-height:1.6; color:var(--soft); font-style:italic; max-width:32ch; margin-top:22px; border-top:1px solid var(--bord); padding-top:20px }
 
-.ph{ display:flex; align-items:flex-start; gap:12px; margin:2px 2px 14px }
+.ph{ display:flex; align-items:flex-start; gap:12px; margin:2px 2px 8px }
 .ph .num{ font-size:50px; line-height:.8; color:var(--ac); font-weight:bold }
 .ph .mo{ font-size:12px; color:var(--soft); text-transform:uppercase; letter-spacing:2px; margin-top:4px }
 .ph .mid{ flex:1 } .ph .dow{ font-size:13px; color:var(--soft) }
@@ -129,7 +129,7 @@ body{ background:var(--bg); color:var(--ink); font-family:Georgia,"Gelasio",seri
 .bcap{ font-size:14px; color:var(--ink); line-height:1.45 }
 .bastempty{ font-size:13px; color:var(--soft) }
 .tool.priv{ display:none } body.canedit .tool.priv{ display:flex }
-.wxstrip{ margin:9px 0 0 } .wxrow{ display:flex; gap:6px } .wxc{ flex:1; display:flex; flex-direction:row; align-items:center; justify-content:center; gap:7px; padding:7px 4px; border:1px solid var(--bord); border-radius:10px; background:var(--card) } .wxi{ color:var(--soft); line-height:0 } .wxi svg{ width:19px; height:19px; display:block } .wxtx{ display:flex; flex-direction:column; line-height:1.1 } .wxp{ font-size:9px; color:var(--soft); letter-spacing:.03em; text-transform:uppercase } .wxt{ font-size:14px; font-weight:600; color:var(--ink) } .wxlab{ text-align:center; font-size:10px; color:var(--soft); margin-top:3px; letter-spacing:.03em } .wxstrip.live .wxlab{ color:var(--ac) }
+.wxstrip{ margin:0 2px 14px } .wxrow{ display:flex; gap:6px } .wxc{ flex:1; display:flex; flex-direction:row; align-items:center; justify-content:center; gap:7px; padding:7px 4px; border:1px solid var(--bord); border-radius:10px; background:var(--card) } .wxi{ color:var(--soft); line-height:0 } .wxi svg{ width:19px; height:19px; display:block } .wxtx{ display:flex; flex-direction:column; line-height:1.1 } .wxp{ font-size:9px; color:var(--soft); letter-spacing:.03em; text-transform:uppercase } .wxt{ font-size:14px; font-weight:600; color:var(--ink) } .wxlab{ text-align:center; font-size:10px; color:var(--soft); margin-top:3px; letter-spacing:.03em } .wxstrip.live .wxlab{ color:var(--ac) }
 </style>
 </head>
 <body>
@@ -631,7 +631,7 @@ function rDay(p,i){ const d=p.d; const wk=d.dow.split('\u00b7')[0].trim(); const
     return `<div class="ritem"><span class="ri">${ICON[it.mode]||ICON.move}</span><span class="rt">${it.time||''}</span><span>${it.text}${it.opt?` <span class="opt">${it.opt}</span>`:''}</span></div>`;
   }).join('');
   const tools=`<div class="tools">${look&&HAVE_LOOKS?`<div class="tool priv" onclick="openLook(${i})">${ICON.look}</div>`:''}<div class="tool priv" onclick="openPend(${i})">${ICON.pend}</div><div class="tool robtn" onclick="toggleRot(this)">${ICON.rot}</div></div>`;
-  return pg(p,`<div class="ph"><div class="num">${num}<div class="mo">${mo}</div></div><div class="mid"><div class="dow">${wk}</div><h1>${d.title}</h1><div class="where">${d.city}</div>${chip}${d.weather?`<div class="wxstrip" data-wk="${dkey(d.dow)}"><div class="wxrow">${d.weather.map(w=>`<div class="wxc" data-k="${w.k}"><span class="wxi">${WICON[w.ic]||WICON.cloud}</span><span class="wxtx"><span class="wxp">${w.per}</span><span class="wxt">${w.t}</span></span></div>`).join('')}</div><div class="wxlab">m\u00e9dia para a data</div></div>`:''}</div>${tools}</div><div class="tagline">${d.tagline}</div><div class="seq">${body}</div>`); }
+  return pg(p,`<div class="ph"><div class="num">${num}<div class="mo">${mo}</div></div><div class="mid"><div class="dow">${wk}</div><h1>${d.title}</h1><div class="where">${d.city}</div>${chip}</div>${tools}</div>${d.weather?`<div class="wxstrip" data-wk="${dkey(d.dow)}"><div class="wxrow">${d.weather.map(w=>`<div class="wxc" data-k="${w.k}"><span class="wxi">${WICON[w.ic]||WICON.cloud}</span><span class="wxtx"><span class="wxp">${w.per}</span><span class="wxt">${w.t}</span></span></div>`).join('')}</div><div class="wxlab">m\u00e9dia para a data</div></div>`:''}<div class="tagline">${d.tagline}</div><div class="seq">${body}</div>`); }
 
 const deck=document.getElementById('deck');
 deck.innerHTML = pages.map((p,i)=> p.k==='cover'?rCover(p): p.k==='etapa'?rEtapa(p): p.k==='enso'?rEnso(p): p.k==='marcos'?rMarcos(p): p.k==='coda'?rCoda(p): rDay(p,i)).join('');
