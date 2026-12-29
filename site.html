@@ -584,6 +584,7 @@ const MES={jan:'01',fev:'02',mar:'03',abr:'04',mai:'05',jun:'06',jul:'07',ago:'0
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function dkey(dow){ const p=dow.split('\u00b7')[1].trim().split(/\s+/); return p[0].padStart(2,'0')+'-'+MES[p[1]]; }
 
+const HAVE_LOOKS=true;
 let pages=[],cc='Capa',ce=null;
 for(const b of BOOK){
   if(b.type==='book') pages.push({k:'cover',d:b,c:'Capa',e:null});
@@ -647,7 +648,7 @@ let _dx=0,_dy=0,_moved=false;
 document.addEventListener('pointerdown',e=>{ _dx=e.clientX; _dy=e.clientY; _moved=false; },{passive:true});
 document.addEventListener('pointermove',e=>{ if(Math.abs(e.clientX-_dx)>10||Math.abs(e.clientY-_dy)>10) _moved=true; },{passive:true});
 function flip(el){ if(event.target.closest('.addm')||event.target.closest('.up'))return; if(_moved && event.target.closest('.ctrack'))return; el.classList.toggle('flip'); const inner=el.querySelector('.inner'); if(el.classList.contains('flip')) setH(el); else inner.style.height=''; }
-const K=new URLSearchParams(location.search).get('k')||''; let CANEDIT=false; const PHOTOS={}; let BAST=[]; const HAVE_LOOKS=true;
+const K=new URLSearchParams(location.search).get('k')||''; let CANEDIT=false; const PHOTOS={}; let BAST=[];
 async function apiPhoto(blob){ const r=await fetch('/api/photo?k='+encodeURIComponent(K),{method:'POST',headers:{'content-type':blob.type||'image/jpeg'},body:blob}); if(!r.ok) throw new Error('upload '+r.status); return r.json(); }
 async function apiJSON(path,obj){ const r=await fetch(path+'?k='+encodeURIComponent(K),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(obj)}); if(!r.ok) throw new Error('save '+r.status); return r.json(); }
 function camLabel(key,cls){ return `<label class="${cls}" onclick="event.stopPropagation()">${ICON.cam}<input type="file" accept="image/*" multiple onchange="upPhoto(event,'${key}')"></label>`; }
