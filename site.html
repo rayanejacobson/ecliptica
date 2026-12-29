@@ -87,6 +87,8 @@ body{ background:var(--bg); color:var(--ink); font-family:Georgia,"Gelasio",seri
 .ctrack img{ flex:0 0 100%; width:100%; height:100%; object-fit:contain; background:var(--bg); scroll-snap-align:center }
 .cdots{ position:absolute; bottom:9px; left:0; right:0; display:flex; gap:5px; justify-content:center } .cdots i{ width:6px; height:6px; border-radius:50%; background:rgba(255,255,255,.55) } .cdots i.on{ background:#fff }
 .addm{ position:absolute; top:9px; right:9px; width:34px; height:34px; border-radius:50%; background:rgba(31,35,40,.55); color:#fff; display:flex; align-items:center; justify-content:center } .addm svg{ width:17px; height:17px } .addm input{ display:none }
+.delph{ position:absolute; top:9px; left:9px; width:34px; height:34px; border-radius:50%; background:rgba(150,40,34,.62); color:#fff; border:none; padding:0; display:flex; align-items:center; justify-content:center; cursor:pointer }
+.delph svg{ width:16px; height:16px }
 .ritem{ display:none; gap:10px; align-items:flex-start; font-size:13px; color:var(--soft); padding:2px 6px; line-height:1.45 } body.ro .ritem{ display:flex }
 .ritem .ri{ flex:0 0 18px; color:var(--soft); opacity:.7 } .ritem .ri svg{ width:15px; height:15px }
 .ritem .rt{ color:var(--ac); flex:0 0 46px; font-size:12px } .ritem b{ font-weight:600; color:var(--ink) } .ritem .opt{ color:var(--soft); font-style:italic }
@@ -667,14 +669,14 @@ function setH(al){ const inner=al.querySelector('.inner'), ar=parseFloat(al.data
 let _dx=0,_dy=0,_moved=false;
 document.addEventListener('pointerdown',e=>{ _dx=e.clientX; _dy=e.clientY; _moved=false; },{passive:true});
 document.addEventListener('pointermove',e=>{ if(Math.abs(e.clientX-_dx)>10||Math.abs(e.clientY-_dy)>10) _moved=true; },{passive:true});
-function flip(el){ if(event.target.closest('.addm')||event.target.closest('.up'))return; if(_moved && event.target.closest('.ctrack'))return; el.classList.toggle('flip'); const inner=el.querySelector('.inner'); if(el.classList.contains('flip')) setH(el); else inner.style.height=''; }
+function flip(el){ if(event.target.closest('.addm')||event.target.closest('.up')||event.target.closest('.delph'))return; if(_moved && event.target.closest('.ctrack'))return; el.classList.toggle('flip'); const inner=el.querySelector('.inner'); if(el.classList.contains('flip')) setH(el); else inner.style.height=''; }
 const K=new URLSearchParams(location.search).get('k')||''; let CANEDIT=false; const PHOTOS={}; let BAST=[];
 async function apiPhoto(blob){ const r=await fetch('/api/photo?k='+encodeURIComponent(K),{method:'POST',headers:{'content-type':blob.type||'image/jpeg'},body:blob}); if(!r.ok) throw new Error('upload '+r.status); return r.json(); }
 async function apiJSON(path,obj){ const r=await fetch(path+'?k='+encodeURIComponent(K),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(obj)}); if(!r.ok) throw new Error('save '+r.status); return r.json(); }
 function camLabel(key,cls){ return `<label class="${cls}" onclick="event.stopPropagation()">${ICON.cam}<input type="file" accept="image/*" multiple onchange="upPhoto(event,'${key}')"></label>`; }
 function paintBack(el){ const key=el.dataset.key, cap=el.dataset.cap||'', desc=el.dataset.desc||'', ids=PHOTOS[key]||[], al=el.closest('.album');
   if(ids.length){ el.classList.add('filled');
-    el.innerHTML=`<div class="bwrap"><div class="ctrack">${ids.map(id=>`<img src="${/^https?:/.test(id)?id:'/foto/'+encodeURIComponent(id)}" alt="">`).join('')}</div>${ids.length>1?`<div class="cdots">${ids.map((_,k)=>`<i class="${k?'':'on'}"></i>`).join('')}</div>`:''}${CANEDIT?camLabel(key,'addm'):''}</div><div class="bcapbar"><b>${esc(cap)}</b>${desc?`<span class="bcd">${esc(desc)}</span>`:''}<span class="flipback">${ICON.flip}</span></div>`;
+    el.innerHTML=`<div class="bwrap"><div class="ctrack">${ids.map(id=>`<img src="${/^https?:/.test(id)?id:'/foto/'+encodeURIComponent(id)}" alt="">`).join('')}</div>${ids.length>1?`<div class="cdots">${ids.map((_,k)=>`<i class="${k?'':'on'}"></i>`).join('')}</div>`:''}${CANEDIT?camLabel(key,'addm'):''}${CANEDIT?'<button class="delph" onclick="event.stopPropagation();delCurrent(this)" title="Remover esta foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5h6v2M7 7l1 13h8l1-13"/></svg></button>':''}</div><div class="bcapbar"><b>${esc(cap)}</b>${desc?`<span class="bcd">${esc(desc)}</span>`:''}<span class="flipback">${ICON.flip}</span></div>`;
     const first=el.querySelector('.ctrack img'), apply=()=>{ al.dataset.ar=(first.naturalWidth&&first.naturalHeight)?(first.naturalWidth/first.naturalHeight):1.5; if(al.classList.contains('flip')) setH(al); };
     if(first){ if(first.complete&&first.naturalWidth) apply(); else first.onload=apply; }
     const track=el.querySelector('.ctrack'),dd=el.querySelector('.cdots');
@@ -683,6 +685,12 @@ function paintBack(el){ const key=el.dataset.key, cap=el.dataset.cap||'', desc=e
   else { el.classList.remove('filled'); al.removeAttribute('data-ar'); el.innerHTML=`<span class="bt" style="font-size:13px;color:var(--soft)">foto em breve</span>`; }
 }
 function paintAllBacks(){ document.querySelectorAll('.back[data-key]').forEach(paintBack); }
+async function delCurrent(btn){ if(!CANEDIT)return; const wrap=btn.closest('.bwrap'), track=wrap.querySelector('.ctrack'), back=btn.closest('.back'); const key=back.dataset.key; let ids=(PHOTOS[key]||[]).slice(); if(!ids.length)return;
+  const i=Math.min(ids.length-1, Math.max(0, Math.round(track.scrollLeft/track.clientWidth)));
+  if(!confirm('Remover esta foto?'))return;
+  ids.splice(i,1);
+  try{ await apiJSON('/api/setfotos',{key,ids}); PHOTOS[key]=ids; document.querySelectorAll('.back[data-key="'+key+'"]').forEach(paintBack); }
+  catch(err){ alert('Não consegui remover: '+((err&&err.message)||err)); } }
 function resize(file){ return new Promise(res=>{ const img=new Image(),u=URL.createObjectURL(file); img.onload=()=>{ let w=img.width,h=img.height,M=1400; if(w>M){h=Math.round(h*M/w);w=M;} const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h); c.toBlob(b=>{URL.revokeObjectURL(u);res(b||file);},'image/jpeg',.82);}; img.onerror=()=>{URL.revokeObjectURL(u);res(file);}; img.src=u; }); }
 async function upPhoto(e,key){ const files=[...e.target.files]; if(!files.length)return; e.target.value=''; if(!CANEDIT){ alert('Use seu link de edição (com a chave) para adicionar fotos.'); return; }
   const lab=e.target.closest('label'); if(lab)lab.style.opacity='.5';
