@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Eclíptica</title>
+<style>
+:root{ --bg:#f4f1ea; --card:#fffdf8; --bord:#e2ddd2; --ink:#1f2328; --soft:#6f675b; --neutro:#8a817a; --gold:#8f720f; }
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{ background:var(--bg); color:var(--ink); font-family:Georgia,"Gelasio",serif; overflow:hidden; display:flex; flex-direction:column }
+.tabwrap{ position:relative }
+.tabs{ display:flex; gap:4px; padding:8px 10px 0; overflow-x:auto; background:linear-gradient(#efe9dd,var(--bg)); border-bottom:1px solid var(--bord); scrollbar-width:none }
+.tabs::-webkit-scrollbar{display:none}
+.tab{ flex:0 0 auto; padding:7px 13px; border:1px solid var(--bord); border-bottom:none; border-radius:9px 9px 0 0; background:#ebe4d7; font-size:13px; letter-spacing:.3px; white-space:nowrap; opacity:.5 }
+.tab.on{ background:var(--card); font-weight:bold; opacity:1 }
+.subbar{ position:absolute; bottom:-1px; height:3px; display:none; gap:3px; z-index:2 }
+.subbar .seg{ flex:1; background:#d8d1c3; border-radius:2px }
+.deck{ flex:1; display:flex; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; scrollbar-width:none }
+.deck::-webkit-scrollbar{display:none}
+.page{ flex:0 0 100%; height:100%; overflow-y:auto; scroll-snap-align:start; padding:16px 16px 44px; scrollbar-width:none }
+.page::-webkit-scrollbar{display:none}
+
+.cover{ display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; height:100%; }
+.cover .comp{ width:86px; height:86px; color:var(--neutro); margin-bottom:18px }
+.cover .ttl{ font-size:44px; line-height:1.05 } .cover .ttl span{ color:var(--neutro) }
+.cover .dt{ margin-top:16px; font-size:13px; letter-spacing:2px; text-transform:uppercase; color:var(--soft) }
+.cover .sb{ margin-top:6px; font-size:14px; color:var(--neutro); font-style:italic }
+.cover .open{ margin-top:30px; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--soft); opacity:.8 }
+
+.divider{ display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; height:100%; padding:30px }
+.divider .kanji{ font-size:88px; line-height:1; color:var(--ac); margin-bottom:6px }
+.divider .sym{ width:72px; height:72px; color:var(--ac); margin-bottom:12px }
+.divider .enso{ width:96px; height:96px; color:var(--ac); margin-bottom:8px }
+.divider .dname{ font-size:30px; letter-spacing:4px; text-transform:uppercase }
+.divider .dplace{ font-size:15px; font-style:italic; color:var(--soft); margin-top:4px }
+.divider .ddates{ font-size:12px; letter-spacing:2px; text-transform:uppercase; color:var(--gold); margin-top:10px }
+.divider .depi{ font-size:16px; line-height:1.6; color:var(--soft); font-style:italic; max-width:32ch; margin-top:22px; border-top:1px solid var(--bord); padding-top:20px }
+
+.ph{ display:flex; align-items:flex-start; gap:12px; margin:2px 2px 14px }
+.ph .num{ font-size:50px; line-height:.8; color:var(--ac); font-weight:bold }
+.ph .mo{ font-size:12px; color:var(--soft); text-transform:uppercase; letter-spacing:2px; margin-top:4px }
+.ph .mid{ flex:1 } .ph .dow{ font-size:13px; color:var(--soft) }
+.ph h1{ font-size:21px; margin:3px 0 2px; line-height:1.14 } .ph h1 span{ color:var(--ac) }
+.ph .where{ font-size:14px; color:var(--soft); font-style:italic }
+.ph .etapa{ display:inline-block; margin-top:5px; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--gold); border:1px solid #e3d6ad; border-radius:20px; padding:2px 9px }
+.ph2{ margin:6px 2px 14px } .ph2 h1{ font-size:30px; margin:0 } .sub2{ font-size:12px; letter-spacing:2px; text-transform:uppercase; color:var(--soft); margin-top:4px }
+.tools{ display:flex; flex-direction:column; gap:8px }
+.tool{ width:38px; height:38px; border-radius:50%; border:1px solid var(--bord); background:var(--card); color:var(--soft); display:flex; align-items:center; justify-content:center }
+.tool svg{ width:19px; height:19px } .tool:active{ transform:scale(.93) }
+.tool.active{ background:var(--ac); border-color:var(--ac); color:#fff }
+.tagline{ font-size:14px; color:var(--soft); font-style:italic; margin:0 2px 16px; border-left:2px solid var(--ac); padding-left:10px }
+
+.seq{ display:flex; flex-direction:column; gap:14px }
+.album{ perspective:1200px; margin:6px auto; width:100% }
+.album.r-odd{ transform:rotate(-1deg) } .album.r-even{ transform:rotate(.8deg) }
+.inner{ position:relative; transform-style:preserve-3d; transition:transform .6s cubic-bezier(.2,.7,.2,1), height .4s ease }
+.album.flip .inner{ transform:rotateY(180deg) }
+.face{ -webkit-backface-visibility:hidden; backface-visibility:hidden; background:var(--card); border:1px solid var(--bord); border-radius:4px; padding:9px 9px 0; box-shadow:0 6px 16px rgba(60,50,30,.13) }
+.face img{ width:100%; display:block; border-radius:2px; aspect-ratio:3/2; object-fit:cover }
+.cap{ text-align:center; padding:9px 6px 11px } .cap b{ font-size:16px; font-weight:normal; display:block } .cap .cd{ font-size:13px; color:var(--soft); line-height:1.45; margin-top:3px; display:block }
+.meta{ display:none; border-top:1px dashed var(--bord); margin-top:6px; padding:8px 6px 11px; text-align:center } body.ro .meta{ display:block }
+.meta .tm{ font-size:11px; letter-spacing:1.5px; text-transform:uppercase; color:var(--ac) }
+.corner{ position:absolute; width:16px; height:16px; border:2px solid rgba(120,100,70,.28) }
+.c1{top:3px;left:3px;border-right:none;border-bottom:none}.c2{top:3px;right:3px;border-left:none;border-bottom:none}.c3{bottom:3px;left:3px;border-right:none;border-top:none}.c4{bottom:3px;right:3px;border-left:none;border-top:none}
+.flipic{ position:absolute; bottom:8px; right:8px; width:26px; height:26px; border-radius:50%; background:rgba(255,253,248,.85); border:1px solid var(--bord); display:flex; align-items:center; justify-content:center; color:var(--soft) } .flipic svg{ width:14px; height:14px }
+.back{ position:absolute; inset:0; transform:rotateY(180deg); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; border-style:dashed }
+.back .plus{ font-size:34px; color:var(--ac); line-height:1 } .back .bt{ font-size:14px } .back .bs{ font-size:12px; color:var(--soft) }
+.up{ margin-top:8px; width:46px; height:46px; border-radius:50%; background:var(--ac); color:#fff; display:flex; align-items:center; justify-content:center } .up svg{ width:22px; height:22px } .up input{ display:none }
+.back.filled{ display:flex; flex-direction:column; padding:0; border-style:solid; overflow:hidden; background:var(--card) }
+.bwrap{ position:relative; flex:1; min-height:0 } .bwrap .ctrack{ height:100% }
+.bcapbar{ flex:0 0 auto; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; color:var(--ink); border-top:1px solid var(--bord); position:relative; padding:8px 34px; text-align:center } .bcapbar b{ font-size:14px; font-weight:600 } .bcd{ font-size:12px; color:var(--soft); line-height:1.4 }
+.flipback{ position:absolute; right:8px; top:0; bottom:0; display:flex; align-items:center; color:var(--soft) } .flipback svg{ width:14px; height:14px }
+.caro{ position:relative; height:100% }
+.ctrack{ display:flex; height:100%; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; border-radius:2px } .ctrack::-webkit-scrollbar{display:none}
+.ctrack img{ flex:0 0 100%; width:100%; height:100%; object-fit:contain; background:var(--bg); scroll-snap-align:center }
+.cdots{ position:absolute; bottom:9px; left:0; right:0; display:flex; gap:5px; justify-content:center } .cdots i{ width:6px; height:6px; border-radius:50%; background:rgba(255,255,255,.55) } .cdots i.on{ background:#fff }
+.addm{ position:absolute; top:9px; right:9px; width:34px; height:34px; border-radius:50%; background:rgba(31,35,40,.55); color:#fff; display:flex; align-items:center; justify-content:center } .addm svg{ width:17px; height:17px } .addm input{ display:none }
+.ritem{ display:none; gap:10px; align-items:flex-start; font-size:13px; color:var(--soft); padding:2px 6px; line-height:1.45 } body.ro .ritem{ display:flex }
+.ritem .ri{ flex:0 0 18px; color:var(--soft); opacity:.7 } .ritem .ri svg{ width:15px; height:15px }
+.ritem .rt{ color:var(--ac); flex:0 0 46px; font-size:12px } .ritem b{ font-weight:600; color:var(--ink) } .ritem .opt{ color:var(--soft); font-style:italic }
+
+.dots{ position:fixed; bottom:12px; left:0; right:0; display:flex; gap:6px; justify-content:center; pointer-events:none; flex-wrap:wrap; padding:0 20px }
+.dots i{ width:6px; height:6px; border-radius:50%; background:#cfc7b6; transition:.3s } .dots i.on{ background:var(--neutro); width:18px; border-radius:4px }
+
+.scrim{ position:fixed; inset:0; background:rgba(40,34,26,.5); opacity:0; pointer-events:none; transition:.25s; z-index:20 } .scrim.on{ opacity:1; pointer-events:auto }
+.sheet{ position:fixed; left:0; right:0; bottom:0; background:var(--bg); border-radius:18px 18px 0 0; transform:translateY(100%); transition:transform .32s cubic-bezier(.2,.7,.2,1); z-index:21; max-height:88%; overflow-y:auto; padding:10px 18px 28px; box-shadow:0 -8px 30px rgba(0,0,0,.2) } .sheet.on{ transform:translateY(0) }
+.grab{ width:40px; height:4px; background:var(--bord); border-radius:3px; margin:6px auto 12px }
+.sheet h2{ font-size:19px; margin:2px 0 3px; color:var(--neutro) } .sheet .sub{ font-size:13px; color:var(--soft); margin:0 0 14px }
+.sheet img{ width:100%; border-radius:8px; border:1px solid var(--bord); box-shadow:0 6px 16px rgba(60,50,30,.15); margin-bottom:10px }
+.llab{ font-size:12px; letter-spacing:2px; text-transform:uppercase; color:var(--soft); margin:6px 0 4px }
+.prenote{ font-size:13px; color:var(--soft); background:#efe9dd; border-radius:10px; padding:10px 12px; margin-bottom:12px; line-height:1.45 }
+.chk{ display:flex; gap:11px; align-items:flex-start; padding:11px 0; border-bottom:1px solid var(--bord) }
+.chk .box{ flex:0 0 22px; height:22px; border:1.6px solid var(--neutro); border-radius:6px; margin-top:1px; display:flex; align-items:center; justify-content:center; color:transparent; font-size:14px; font-weight:bold }
+.chk.on .box{ background:var(--neutro); color:#fff } .chk .lbl{ font-size:14px; line-height:1.35 } .chk.on .lbl{ color:var(--soft); text-decoration:line-through }
+.chk .lbl small{ display:block; font-size:12px; color:var(--soft); text-decoration:none; margin-top:2px }
+.hint{ position:fixed; bottom:30px; right:16px; background:rgba(31,35,40,.86); color:#fff; font-family:system-ui,sans-serif; font-size:12px; padding:7px 12px; border-radius:20px; z-index:15; transition:opacity .5s }
+.ensopage{ display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; min-height:100%; padding:30px 24px }
+.ensopage .enso{ width:96px; height:96px; color:var(--ac); margin-bottom:8px }
+.edepi{ font-size:16px; line-height:1.6; color:var(--soft); font-style:italic; max-width:32ch }
+.dindexlab{ font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--soft); margin:26px 0 12px }
+.dindex{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; max-width:330px }
+.dindex.etapas{ flex-direction:column; gap:8px; max-width:300px; width:100% }
+.dchip{ display:flex; flex-direction:column; align-items:center; gap:2px; padding:9px 14px; border:1px solid var(--ac); color:var(--ac); border-radius:12px; background:var(--card) }
+.dchip b{ font-size:13px; font-weight:600; letter-spacing:2px; text-transform:uppercase }
+.dchip small{ font-size:12px; color:var(--soft) }
+.dchip:active{ transform:scale(.95) }
+.codapage{ display:flex; flex-direction:column; align-items:center; text-align:center; min-height:100%; padding:30px 18px 50px }
+.codapage .comp{ margin-bottom:10px }
+.bastlab{ font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--soft); margin:28px 0 14px }
+.composer{ width:100%; max-width:420px; margin:0 auto 18px }
+.composer .cbox{ background:var(--card); border:1px solid var(--bord); border-radius:14px; padding:12px }
+.composer textarea{ width:100%; border:1px solid var(--bord); border-radius:10px; padding:9px; font:14px/1.45 Georgia,serif; color:var(--ink); background:var(--bg); resize:vertical; min-height:54px; box-sizing:border-box }
+.composer .crow{ display:flex; gap:8px; align-items:center; margin-top:9px }
+.composer .addbtn{ display:inline-flex; align-items:center; gap:6px; font-size:13px; padding:8px 12px; border:1px solid var(--ac); color:var(--ac); border-radius:20px; background:var(--card) }
+.composer .addbtn svg{ width:16px; height:16px } .composer .addbtn input{ display:none }
+.composer .save{ margin-left:auto; font-size:13px; padding:8px 16px; border:none; border-radius:20px; background:var(--ac); color:#fff }
+.composer .save[disabled]{ opacity:.45 }
+.composer .thumbs{ display:flex; gap:6px; flex-wrap:wrap; margin-top:9px }
+.composer .thumbs img{ width:52px; height:52px; object-fit:cover; border-radius:7px; border:1px solid var(--bord) }
+.bastlist{ width:100%; max-width:420px; margin:0 auto; display:flex; flex-direction:column; gap:18px }
+.bentry{ background:var(--card); border:1px solid var(--bord); border-radius:14px; overflow:hidden; box-shadow:0 5px 14px rgba(60,50,30,.1) }
+.bctrack{ display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none } .bctrack::-webkit-scrollbar{display:none}
+.bctrack img{ flex:0 0 100%; width:100%; aspect-ratio:4/3; object-fit:cover; scroll-snap-align:center }
+.cfields{ display:flex; gap:8px; margin-bottom:9px }
+.cfields input{ flex:1; min-width:0; border:1px solid var(--bord); border-radius:10px; padding:8px 9px; font:14px Georgia,serif; color:var(--ink); background:var(--bg) }
+.btext{ padding:10px 12px 12px; text-align:left }
+.bmeta{ font-size:11px; letter-spacing:1.5px; text-transform:uppercase; color:var(--ac); margin-bottom:4px }
+.bcap{ font-size:14px; color:var(--ink); line-height:1.45 }
+.bastempty{ font-size:13px; color:var(--soft) }
+</style>
+</head>
+<body>
+<div class="tabwrap"><div class="tabs" id="tabs"></div><div class="subbar" id="subbar"></div></div>
+<div class="deck" id="deck"></div>
+<div class="dots" id="dots"></div>
+<div class="hint" id="hint">deslize para virar a página →</div>
+<div class="scrim" id="scrim" onclick="closeSheets()"></div>
+<div class="sheet" id="lookSheet"><div class="grab"></div><h2>Look do dia</h2><p class="sub">A temperatura mostrada é a média para a data.</p><div id="lookBody"></div></div>
+<div class="sheet" id="pendSheet"><div class="grab"></div><h2>Pendências do dia</h2><p class="sub">Toque para marcar o que já resolveu.</p><div id="pendBody"></div></div>
+
+<script>
+const BOOK = [
+  {type:'book', title:'Livro da Viagem', dates:'18 dez 2026 – 18 jan 2027', sub:'México · Estados Unidos · Japão · França'},
+
+  {type:'etapa', name:'México', place:'Cidade do México', dates:'18 – 19 dez',
+   epi:'Para todo limão, uma limonada: a escala curta vira descoberta — o centro, a mesa e as pirâmides.'},
+
+  {type:'marcos', items:[
+     {title:'Museu do Palácio de Belas Artes', desc:'O palácio de mármore e seus murais, no centro histórico.', img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/mx-belasartes.webp', key:'mx-belasartes', cap:'Belas Artes'},
+     {title:'Torre Latinoamericana', desc:'O mirante no alto do arranha-céu, com a cidade inteira lá embaixo.', img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/mx-torre.webp', key:'mx-torre', cap:'Torre Latinoamericana'},
+     {title:'O Zócalo iluminado', desc:'A praça central (Plaza de la Constitución) em luzes de fim de ano.', img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/mx-zocalo.webp', key:'mx-zocalo', cap:'Zócalo'},
+     {title:'Gastronomia contemporânea', desc:'A cozinha mexicana de hoje, entre as melhores do mundo.', img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/mx-gastronomia.webp', key:'mx-gastronomia', cap:'Gastronomia'},
+     {title:'As pirâmides de Teotihuacán', desc:'As pirâmides do Sol e da Lua ao amanhecer, antes do voo pro Arizona.', img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/mx-teotihuacan.webp', key:'mx-teotihuacan', cap:'Teotihuacán'}
+  ]},
+
+  {type:'etapa', name:'Estados Unidos', place:'Fênix, Arizona', dates:'19 – 28 dez',
+   epi:'O descanso entre os seus: a família, o riso fácil e o abraço que enche o tanque antes da longa travessia.'},
+
+  {type:'marcos', items:[
+     {title:'A chegada surpresa', desc:'O reencontro sem aviso com a Naya e a família.', img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/us-chegada.webp', key:'us-chegada', cap:'A chegada'},
+     {title:'O aniversário do Matthew', desc:'A festa no parque pro sobrinho e afilhado.', img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/us-aniversario.webp', key:'us-aniversario', cap:'O aniversário'},
+     {title:'O Natal', desc:'A ceia com a família e os amigos.', img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/us-natal.webp', key:'us-natal', cap:'O Natal'},
+     {title:'O acampamento da Tia Rayane', desc:'Um dia inteiro só com os meninos, cheio de atividades.', img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/us-acampamento.webp', key:'us-acampamento', cap:'O acampamento'}
+  ]},
+
+  {type:'enso', epi:'Um único traço que, ao avançar, retorna ao próprio princípio.'},
+
+  {type:'etapa', kanji:'都', name:'Miyako', place:'Kyoto', dates:'30 dez – 1 jan',
+   epi:'Entre o incenso e o som grave do sino, o ano se desfaz. Atravessar o portão do templo é deixar uma margem e pisar na outra.'},
+
+  {type:'day', dow:'Terça · 30 dez', city:'Kyoto', title:'Chegada ao <span>Japão</span>', tagline:'Do pouso em Kansai às luzes de Gion',
+   weather:[{per:'Manhã',k:'manha',t:'7°C',d:'Pouso em Kansai',ic:'cloudsun'},{per:'Tarde',k:'tarde',t:'9°C',d:'Nublado, frio',ic:'cloud'},{per:'Noite',k:'noite',t:'3°C',d:'Seco',ic:'moon'}],
+   check:[
+     {t:'Imigração com o QR do Visit Japan Web', s:'Deixar aberto no celular antes de desembarcar'},
+     {t:'Pegar o ICOCA no aeroporto', s:'Cartão de transporte — recarregar com dinheiro'},
+     {t:'Ativar o eSIM Ubigi ao pousar', s:'E deixar o roaming do chip do Brasil desligado'},
+     {t:'Comprar fleece e Heattech na Uniqlo', s:'Pro frio dos próximos dias'}
+   ],
+   seq:[
+     {kind:'stop', p:'manha', time:'11h10', title:'Chegada — Aeroporto de Kansai (KIX)', desc:'Voo JX820. Imigração, bagagem e os primeiros ajustes: pegar o ICOCA e ativar o eSIM.', url:null},
+     {kind:'move', p:'tarde', mode:'train', time:'~12h30', text:'Haruka (expresso do aeroporto) até a Estação de Kyoto, ~80 min — ¥2.700 (R$97) no bilhete turístico.'},
+     {kind:'hotel', p:'tarde', time:'~14h', text:'<b>Check-in — APA Hotel Kyoto Ekihigashi</b> (ao lado da estação). Check-in a partir das 15h; dá pra deixar as malas antes.'},
+     {kind:'move', p:'tarde', mode:'walk', time:'~14h45', text:'A pé pela região da Estação de Kyoto.'},
+     {kind:'stop', p:'tarde', time:'~15h', title:'Roupa de frio — Uniqlo &amp; Montbell', desc:'Fleece (~¥3.000/R$108) e segunda pele Heattech (¥1.500–2.500/R$54–90) na Uniqlo, perto da estação; dar uma olhada na Montbell, marca japonesa de montanha.', url:null},
+     {kind:'move', p:'tarde', mode:'train', time:'~16h', text:'Metrô Karasuma até Shijo, ~4 min — ¥220 (R$8).'},
+     {kind:'stop', p:'tarde', time:'~16h15', title:'Mercado Nishiki', desc:'A "cozinha de Kyoto": uma ruela coberta de bancas de comida, doces e utensílios.', url:'https://www.kyoto-nishiki.or.jp/', img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-nishiki.webp', key:'jp-nishiki', cap:'Mercado Nishiki'},
+     {kind:'move', p:'noite', mode:'walk', time:'~18h', text:'A pé de Nishiki até Gion, ~15 min.'},
+     {kind:'stop', p:'noite', time:'~18h15', title:'Gion à noite', desc:'As ruas de madeira iluminadas no bairro das gueixas — o primeiro gostinho de Kyoto.', url:null, img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-gion.webp', key:'jp-gion', cap:'Gion à noite'},
+     {kind:'meal', p:'noite', time:'~19h30', title:'Jantar', sub:'Em Gion ou no caminho de volta'},
+     {kind:'hotel', p:'noite', time:'~21h', text:'<b>Volta pro hotel</b> — metrô/ônibus até a Estação de Kyoto, ~15–20 min — ¥230 (R$8).'}
+   ]},
+
+  {type:'day', dow:'Quarta · 31 dez', city:'Kyoto', title:'Quimono, chá &amp; <span>Réveillon</span>', tagline:'O último dia do ano em Higashiyama',
+   weather:[{per:'Manhã',k:'manha',t:'4°C',d:'Sol, frio seco',ic:'sun'},{per:'Tarde',k:'tarde',t:'9°C',d:'Sol entre nuvens',ic:'cloudsun'},{per:'Noite',k:'noite',t:'1°C',d:'Limpo, ~0° na virada',ic:'moon'}],
+   pre:'<b>Antes (já resolvido):</b> reserva do quimono (Aiwafuku) e do chá (Maikoya) confirmadas.',
+   check:[
+     {t:'Levar as confirmações', s:'Quimono (Aiwafuku) e chá (Maikoya) — no celular já serve'},
+     {t:'Vestir heattech por baixo', s:'Faz toda diferença de quimono no frio'},
+     {t:'Kairo (bolsinhas de calor) na bolsa', s:'Compra em qualquer konbini'},
+     {t:'Devolver o quimono na filial da Estação de Kyoto', s:'Até 17:30'}
+   ],
+   seq:[
+     {kind:'hotel', p:'manha', text:'<b>Saída do hotel</b> — APA, Estação de Kyoto'},
+     {kind:'move', p:'manha', mode:'bus', time:'8h50', text:'Ônibus 206 até Higashiyama, ~20 min — ¥230 (R$8), + subida curta a pé.', opt:'Opção: táxi, ~15 min — ¥1.500–2.000 (R$54–72).'},
+     {kind:'stop', p:'manha', time:'9h30', title:'Vestir o quimono — Aiwafuku', desc:'Houmongi com cabelo feito, na loja Kiyomizu Flagship. Reserve ~1h pra vestir e arrumar.', url:'https://aiwafuku.com/en-kimono-rental-kyoto/', img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-quimono.webp', key:'jp-quimono', cap:'Vestir o quimono'},
+     {kind:'move', p:'manha', mode:'walk', time:'10h35', text:'~10 min a pé até o Kiyomizu, subindo as ladeiras.'},
+     {kind:'stop', p:'manha', time:'10h45', title:'Kiyomizu-dera', desc:'O templo mais famoso de Kyoto, com o deck de madeira sobre a encosta. Linda vista da cidade.', url:'https://www.kiyomizudera.or.jp/en/', img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/kyoto.webp', key:'jp-kiyomizu', cap:'Kiyomizu-dera'},
+     {kind:'move', p:'tarde', mode:'walk', time:'11h45', text:'~15 min a pé até o Pagode, descendo Sannenzaka e Ninenzaka.'},
+     {kind:'stop', p:'tarde', time:'12h', title:'Pagode Yasaka', desc:'A foto clássica do pagode por fora (o interior fica fechado às quintas).', url:'https://www.yasaka-jinja.or.jp/', img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-pagode-yasaka.webp', key:'jp-pagode-yasaka', cap:'Pagode Yasaka'},
+     {kind:'meal', p:'tarde', time:'12h30', title:'Almoço', sub:'Em Higashiyama, perto do pagode'},
+     {kind:'move', p:'tarde', mode:'walk', time:'13h20', text:'~6 min a pé até a casa de chá.'},
+     {kind:'stop', p:'tarde', time:'13h30', title:'Cerimônia do chá — Maikoya', desc:'Experiência só-chá na filial Gion-Kiyomizu, na sala com vista pro jardim japonês — sua foto com o jardim ao fundo.', url:'https://mai-ko.com/', img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-cha.webp', key:'jp-cha', cap:'Cerimônia do chá'},
+     {kind:'move', p:'tarde', mode:'walk', time:'14h50', text:'~8 min a pé até o Santuário Yasaka, no coração de Gion.'},
+     {kind:'stop', p:'tarde', time:'15h', title:'Santuário Yasaka &amp; Gion', desc:'Caminhar pelo santuário e pelas ruas de Gion ao fim da tarde.', url:'https://www.yasaka-jinja.or.jp/', img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-santuario-yasaka.webp', key:'jp-santuario-yasaka', cap:'Santuário Yasaka'},
+     {kind:'move', p:'tarde', mode:'bus', time:'15h50', text:'Ônibus até a Estação de Kyoto, ~25 min — ¥230 (R$8).'},
+     {kind:'stop', p:'tarde', time:'16h15', title:'Devolver quimono + descansar', desc:'Devolução na filial da Estação de Kyoto (até 17:30) e um descanso no hotel antes da virada.', url:null},
+     {kind:'move', p:'noite', mode:'bus', time:'21h30', text:'Ônibus até Higashiyama, ~25 min — ¥230 (R$8) (roda a noite toda).'},
+     {kind:'stop', p:'noite', time:'Virada', title:'Réveillon: Okera Mairi + o sino', desc:'Okera Mairi no Santuário Yasaka e o sino Joya no Kane na Chion-in à meia-noite — 108 badaladas pra começar o ano.', url:'https://www.chion-in.or.jp/en/', img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-sino.webp', key:'jp-sino', cap:'Réveillon — o sino'},
+     {kind:'hotel', p:'noite', time:'0h30', text:'<b>Volta pro hotel</b> — ônibus até a Estação de Kyoto, ~25 min — ¥230 (R$8). Opção: táxi, ¥1.500–2.000 (R$54–72).'}
+   ]},
+
+  {type:'day', dow:'Quinta · 1 jan', city:'Kyoto', title:'O primeiro dia do <span>ano</span>', tagline:'Arashiyama e os pavilhões do oeste',
+   weather:[{per:'Manhã',k:'manha',t:'3°C',d:'Sol, muito frio',ic:'sun'},{per:'Tarde',k:'tarde',t:'8°C',d:'Sol entre nuvens',ic:'cloudsun'},{per:'Noite',k:'noite',t:'2°C',d:'Limpo',ic:'moon'}],
+   check:[
+     {t:'Conferir que os templos abrem no feriado', s:'Kinkaku-ji e Ryoan-ji costumam abrir em 1/01'},
+     {t:'Kairo na bolsa', s:'Manhã muito fria em Arashiyama'},
+     {t:'Lanche no konbini', s:'Muitos restaurantes fecham no feriado'}
+   ],
+   seq:[
+     {kind:'hotel', p:'manha', time:'~8h30', text:'<b>Saída do hotel</b> — APA, Estação de Kyoto'},
+     {kind:'move', p:'manha', mode:'train', time:'~8h30', text:'JR Sagano (linha San-in) até Saga-Arashiyama, ~17 min — ¥240 (R$9).'},
+     {kind:'stop', p:'manha', time:'~9h', title:'Arashiyama', desc:'O bosque de bambu, a ponte Togetsukyo e o templo Tenryu-ji. Chegar cedo pega tudo mais vazio.', url:'https://www.tenryuji.com/en/', img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-arashiyama.webp', key:'jp-arashiyama', cap:'Arashiyama'},
+     {kind:'meal', p:'tarde', time:'~12h', title:'Almoço', sub:'Em Arashiyama'},
+     {kind:'move', p:'tarde', mode:'train', time:'~13h', text:'Bonde Randen de Arashiyama até Ryoanji-michi, ~25 min — ¥250 (R$9).'},
+     {kind:'stop', p:'tarde', time:'~13h30', title:'Ryoan-ji', desc:'O jardim seco mais famoso do Japão — quinze pedras sobre a areia raspada.', url:'https://www.ryoanji.jp/', img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-ryoanji.webp', key:'jp-ryoanji', cap:'Ryoan-ji'},
+     {kind:'move', p:'tarde', mode:'walk', time:'~14h30', text:'~20 min a pé até o Pavilhão Dourado.'},
+     {kind:'stop', p:'tarde', time:'~14h50', title:'Kinkaku-ji — o Pavilhão Dourado', desc:'O pavilhão coberto de ouro refletido no lago — talvez com um fio de neve no telhado.', url:'https://www.shokoku-ji.jp/en/kinkakuji/', img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-kinkakuji.webp', key:'jp-kinkakuji', cap:'Kinkaku-ji'},
+     {kind:'move', p:'noite', mode:'bus', time:'~16h', text:'Ônibus 205 até a Estação de Kyoto, ~40 min — ¥230 (R$8).'},
+     {kind:'hotel', p:'noite', time:'~16h45', text:'<b>Volta pro hotel</b> — fim de tarde leve, pra descansar.'}
+   ]},
+
+  {type:'etapa', kanji:'匠', name:'Takumi', place:'Kanazawa &amp; Takayama', dates:'2 – 5 jan',
+   epi:'O mundo refeito à mão, sem pressa. Ouro em folha, madeira que envelheceu bem — a beleza a que só a paciência chega.'},
+
+  {type:'day', dow:'Sexta · 2 jan', city:'Nara → Kanazawa', title:'Os cervos de <span>Nara</span>', tagline:'Um dia no primeiro berço do Japão, e o trem rumo ao norte',
+   weather:[{per:'Manhã',k:'manha',t:'4°C',d:'Sol, frio',ic:'sun'},{per:'Tarde',k:'tarde',t:'9°C',d:'Sol entre nuvens',ic:'cloudsun'},{per:'Noite',k:'noite',t:'3°C',d:'Kanazawa, frio e úmido',ic:'moon'}],
+   check:[
+     {t:'Check-out do APA até as 10h', s:'Guardar as malas no locker da Estação de Kyoto'},
+     {t:'Retirar o bilhete do trem, se ainda não retirou', s:'Máquina verde, cartão Nomad físico + nº de 4 dígitos'},
+     {t:'Pegar as malas antes do trem das 20h38', s:'Embarcar sem retirar = pagar tudo de novo'}
+   ],
+   seq:[
+     {kind:'hotel', p:'manha', time:'~9h30', text:'<b>Check-out do APA</b> (até 10h) — guardar as malas no locker da Estação de Kyoto.'},
+     {kind:'move', p:'manha', mode:'train', time:'~10h', text:'JR linha Nara (rápido Miyakoji) até Nara, ~45 min — ¥720 (R$26).'},
+     {kind:'stop', p:'manha', time:'~11h', title:'Todai-ji &amp; os cervos', desc:'O Grande Buda num dos maiores templos de madeira do mundo, e os cervos soltos pelo parque de Nara.', url:'https://www.todaiji.or.jp/en/', img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-todaiji.webp', key:'jp-todaiji', cap:'Todai-ji e os cervos'},
+     {kind:'meal', p:'tarde', time:'~13h', title:'Almoço', sub:'Em Nara'},
+     {kind:'move', p:'tarde', mode:'walk', time:'~14h', text:'A pé pelo parque até o Kasuga Taisha, ~15 min.'},
+     {kind:'stop', p:'tarde', time:'~14h15', title:'Kasuga Taisha', desc:'O santuário das mil lanternas de pedra e bronze, na mata.', url:'https://www.kasugataisha.or.jp/', img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-kasuga.webp', key:'jp-kasuga', cap:'Kasuga Taisha'},
+     {kind:'move', p:'tarde', mode:'walk', time:'~15h30', text:'~20 min a pé até Naramachi.'},
+     {kind:'stop', p:'tarde', time:'~15h45', title:'Naramachi', desc:'O antigo bairro de mercadores, de ruelas e casas de madeira.', url:null, img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-naramachi.webp', key:'jp-naramachi', cap:'Naramachi'},
+     {kind:'move', p:'tarde', mode:'train', time:'~17h30', text:'JR de volta à Estação de Kyoto, ~45 min — ¥720 (R$26).'},
+     {kind:'meal', p:'noite', time:'~19h', title:'Jantar rápido', sub:'Na Estação de Kyoto, antes do trem'},
+     {kind:'move', p:'noite', mode:'train', time:'20h38', text:'Thunderbird 47 + shinkansen (troca em Tsuruga) até Kanazawa — bilhete reservado, já comprado. Vagão 1, assento 1C; depois vagão 12, 6A.'},
+     {kind:'hotel', p:'noite', time:'~23h', text:'<b>Check-in — Kanazawa Tokyu Hotel</b>'}
+   ]},
+
+  {type:'day', dow:'Sábado · 3 jan', city:'Kanazawa', title:'Kanazawa, cidade do <span>ouro</span>', tagline:'Jardins, ouro em folha e o bairro das gueixas',
+   weather:[{per:'Manhã',k:'manha',t:'5°C',d:'Nublado',ic:'cloud'},{per:'Tarde',k:'tarde',t:'8°C',d:'Pode chover ou nevar',ic:'cloud'},{per:'Noite',k:'noite',t:'2°C',d:'Frio e úmido',ic:'moon'}],
+   check:[
+     {t:'Arrumar as malas à noite', s:'Malinha com as roupas dos dias 4 e 5'},
+     {t:'Despachar a mala grande na recepção', s:'Para o Hakuba Mominoki — chegada até 5/01'}
+   ],
+   seq:[
+     {kind:'hotel', p:'manha', time:'~9h', text:'<b>Saída do hotel</b> — Kanazawa Tokyu'},
+     {kind:'move', p:'manha', mode:'bus', time:'~9h', text:'Ônibus Loop de Kanazawa até Kenroku-en, ~15 min — ¥200 (R$7).'},
+     {kind:'stop', p:'manha', time:'~9h20', title:'Jardim Kenroku-en', desc:'Um dos três grandes jardins do Japão, lindíssimo no inverno com as cordas yukitsuri segurando os galhos dos pinheiros.', url:'https://www.pref.ishikawa.jp/siro-niwa/kenrokuen/e/', img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-kenrokuen.webp', key:'jp-kenrokuen', cap:'Kenroku-en'},
+     {kind:'stop', p:'manha', time:'~11h', title:'21st Century Museum', desc:'Museu de arte contemporânea, com a famosa piscina de Leandro Erlich.', url:'https://www.kanazawa21.jp/en/', img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-21stcentury.webp', key:'jp-21stcentury', cap:'21st Century Museum'},
+     {kind:'meal', p:'tarde', time:'~13h', title:'Almoço', sub:'No centro de Kanazawa'},
+     {kind:'move', p:'tarde', mode:'walk', time:'~14h', text:'~15 min a pé até o bairro Nagamachi.'},
+     {kind:'stop', p:'tarde', time:'~14h15', title:'Nagamachi &amp; o ouro em folha', desc:'O distrito dos samurais e os ateliês de folha de ouro — Kanazawa faz quase todo o ouro em folha do Japão.', url:null, img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-nagamachi.webp', key:'jp-nagamachi', cap:'Nagamachi'},
+     {kind:'move', p:'noite', mode:'bus', time:'~17h', text:'Ônibus até Higashi Chaya, ~15 min — ¥200 (R$7).'},
+     {kind:'stop', p:'noite', time:'~17h15', title:'Higashi Chaya', desc:'O bairro histórico das casas de chá, de fachadas de madeira escura ao entardecer.', url:null, img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-higashi-chaya.webp', key:'jp-higashi-chaya', cap:'Higashi Chaya'},
+     {kind:'meal', p:'noite', time:'~19h', title:'Jantar', sub:'Em Kanazawa'},
+     {kind:'hotel', p:'noite', time:'~20h30', text:'<b>Volta pro hotel</b> — e arrumar as malas: despachar a grande pro Hakuba Mominoki.'}
+   ]},
+
+  {type:'day', dow:'Domingo · 4 jan', city:'Shirakawa-go → Takayama', title:'O vilarejo na <span>neve</span>', tagline:'As casas gassho de Shirakawa-go e a noite em Takayama',
+   weather:[{per:'Manhã',k:'manha',t:'1°C',d:'Neve leve',ic:'cloud'},{per:'Tarde',k:'tarde',t:'2°C',d:'Neve, vilarejo branco',ic:'cloud'},{per:'Noite',k:'noite',t:'-4°C',d:'Muito frio em Takayama',ic:'moon'}],
+   check:[
+     {t:'E-ticket dos ônibus Nohi no celular', s:'Ida e volta — estar no ponto 10 min antes'},
+     {t:'No jantar kaiseki, avisar da alergia a trigo', s:'Shoyu e missô levam trigo'}
+   ],
+   seq:[
+     {kind:'move', p:'manha', mode:'bus', time:'11h10', text:'Ônibus Nohi — Kanazawa (saída oeste, ponto 4) até Shirakawa-go, chega 12h25. Já comprado (reserva 12132030561).'},
+     {kind:'stop', p:'tarde', time:'12h25', title:'Shirakawa-go', desc:'O mirante de Ogimachi primeiro, depois as casas gassho-zukuri de telhado de palha e a Casa Wada. No terminal às 14h35.', url:'https://ml.shirakawa-go.org/en/', img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/takumi.webp', key:'jp-shirakawago', cap:'Shirakawa-go'},
+     {kind:'move', p:'tarde', mode:'bus', time:'14h45', text:'Ônibus Nohi — Shirakawa-go até Takayama (Nohi Bus Center), chega 15h35. Já comprado (reserva 12132031571).'},
+     {kind:'hotel', p:'tarde', time:'15h', text:'<b>Check-in — Takayama Green Hotel</b> (Hida Takayama Onsen)'},
+     {kind:'stop', p:'tarde', time:'~15h45', title:'Cidade velha de Takayama', desc:'As ruas preservadas de Sanmachi, de casas de mercadores da era Edo. Até ~17h.', url:null, img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-takayama.webp', key:'jp-takayama', cap:'Cidade velha de Takayama'},
+     {kind:'meal', p:'noite', time:'18h', title:'Jantar kaiseki — carne Hida', sub:'No Ryokutei; avisar da alergia a trigo (shoyu e missô)'},
+     {kind:'stop', p:'noite', time:'~20h', title:'Onsen do hotel', desc:'Um banho quente pra fechar o dia na neve.', url:null, img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-onsen.webp', key:'jp-onsen-takumi', cap:'Onsen'}
+   ]},
+
+  {type:'day', dow:'Segunda · 5 jan', city:'Takayama → Hakuba', title:'Da cidade velha às <span>montanhas</span>', tagline:'Manhã em Takayama, o castelo de Matsumoto e a chegada em Hakuba',
+   weather:[{per:'Manhã',k:'manha',t:'-2°C',d:'Frio seco, feira ao ar livre',ic:'sun'},{per:'Tarde',k:'tarde',t:'3°C',d:'Sol, estrada pras montanhas',ic:'cloudsun'},{per:'Noite',k:'noite',t:'-5°C',d:'Neve em Hakuba',ic:'moon'}],
+   check:[
+     {t:'Estar no terminal Nohi às 11h40', s:'Ônibus pra Matsumoto sai 11h50'},
+     {t:'Táxi da estação de Hakuba até o Mominoki', s:'~10 min, em Wadano'},
+     {t:'Jantar no hotel só até 19h30', s:'O equipamento de esqui chega hoje à noite'}
+   ],
+   seq:[
+     {kind:'stop', p:'manha', time:'~7h', title:'Feira da manhã (asaichi)', desc:'As barracas à beira do rio Miyagawa, de produtos e artesanato locais.', url:null, img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-asaichi.webp', key:'jp-asaichi', cap:'Feira da manhã'},
+     {kind:'stop', p:'manha', time:'~8h30', title:'Sanmachi &amp; Hida no Sato', desc:'Mais um tempo na cidade velha e, se der, a vila folclórica Hida no Sato, de casas antigas ao ar livre.', url:'https://www.hidanosato-tpo.jp/top_en.html'},
+     {kind:'stop', p:'manha', time:'~10h', title:'Showroom da Hida Sangyo', desc:'A fabricante de móveis de Takayama — as cadeiras de madeira de formas arredondadas. Uma passada antes de seguir pra Hakuba.', url:null, img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-hida.webp', key:'jp-hida', cap:'Hida Sangyo'},
+     {kind:'move', p:'tarde', mode:'bus', time:'11h50', text:'Ônibus Takayama (Nohi) até Matsumoto Bus Terminal, chega 14h23. Já comprado (assento 01D, ¥4.400/R$182).'},
+     {kind:'stop', p:'tarde', time:'~14h30', title:'Castelo de Matsumoto', desc:'Uma parada rápida (~15 min) no castelo negro, um dos mais bonitos do Japão, a caminho de Hakuba.', url:'https://www.matsumoto-castle.jp/lang/eng', img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-matsumoto.webp', key:'jp-matsumoto', cap:'Castelo de Matsumoto'},
+     {kind:'move', p:'tarde', mode:'train', time:'~15h30', text:'Trem (linha Oito) de Matsumoto até Hakuba, ~1h — ¥1.170 (R$42). Não comprado: tirar na estação.'},
+     {kind:'move', p:'noite', mode:'car', time:'~17h', text:'Táxi da estação de Hakuba até o Mominoki (Wadano), ~10 min.'},
+     {kind:'hotel', p:'noite', time:'~17h30', text:'<b>Check-in — Hakuba Mominoki Hotel</b>. O equipamento de esqui chega hoje à noite.'},
+     {kind:'meal', p:'noite', time:'~19h', title:'Jantar no hotel', sub:'Servido só até 19h30'}
+   ]},
+
+  {type:'etapa', kanji:'雪', name:'Yuki', place:'Hakuba', dates:'6 – 7 jan',
+   epi:'Tudo se cobre de branco e se aquieta. Mas a quietude é um começo: o corpo desperta, rompe a imobilidade, e o branco antes parado começa a correr.'},
+
+  {type:'day', dow:'Terça · 6 jan', city:'Hakuba', title:'Primeiro dia na <span>neve</span>', tagline:'Esqui em Happo-One, a montanha olímpica',
+   weather:[{per:'Manhã',k:'manha',t:'-5°C',d:'Neve, céu de montanha',ic:'cloud'},{per:'Tarde',k:'tarde',t:'0°C',d:'Sol entre nuvens',ic:'cloudsun'},{per:'Noite',k:'noite',t:'-7°C',d:'Muito frio',ic:'moon'}],
+   check:[
+     {t:'Vestir a roupa de esqui completa', s:'Térmicas, luva fina por baixo, gorro e goggles'},
+     {t:'Comprar o passe de teleférico', s:'Happo-One, 1 dia — ~¥9.800 (R$353)'},
+     {t:'Protetor solar', s:'A neve reflete e queima a pele'}
+   ],
+   seq:[
+     {kind:'hotel', p:'manha', time:'~8h30', text:'<b>Saída do hotel</b> — Hakuba Mominoki, já de roupa de esqui.'},
+     {kind:'move', p:'manha', mode:'bus', time:'~8h30', text:'Shuttle gratuito do Hakuba Valley (ou táxi curto) até a base de Happo-One, ~10 min.'},
+     {kind:'stop', p:'manha', time:'~9h', title:'Esqui em Happo-One', desc:'A maior estação de Hakuba, palco das Olimpíadas de 1998. Passe de 1 dia ~¥9.800 (R$353).', url:'https://www.happo-one.jp/en/', img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-esqui.webp', key:'jp-esqui', cap:'Esqui em Happo-One'},
+     {kind:'meal', p:'tarde', time:'~12h30', title:'Almoço na montanha', sub:'Num dos restaurantes das pistas'},
+     {kind:'stop', p:'tarde', time:'~13h30', title:'Tarde nas pistas', desc:'Mais descidas, no seu ritmo — parar antes de cansar demais no primeiro dia.', url:null, img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-esqui.webp', key:'jp-pistas1', cap:'Nas pistas'},
+     {kind:'move', p:'noite', mode:'bus', time:'~16h30', text:'Shuttle ou táxi de volta ao hotel, ~10 min.'},
+     {kind:'stop', p:'noite', time:'~17h', title:'Onsen pós-esqui', desc:'O banho quente que o corpo vai pedir depois da neve.', url:null, img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-onsen.webp', key:'jp-onsen-yuki1', cap:'Onsen'},
+     {kind:'meal', p:'noite', time:'~19h', title:'Jantar no hotel', sub:''}
+   ]},
+
+  {type:'day', dow:'Quarta · 7 jan', city:'Hakuba', title:'Segundo dia na <span>neve</span>', tagline:'Goryu & Hakuba 47, e as malas à noite',
+   weather:[{per:'Manhã',k:'manha',t:'-5°C',d:'Neve leve',ic:'cloud'},{per:'Tarde',k:'tarde',t:'0°C',d:'Sol entre nuvens',ic:'cloudsun'},{per:'Noite',k:'noite',t:'-7°C',d:'Muito frio',ic:'moon'}],
+   check:[
+     {t:'Arrumar as malas à noite', s:'Malinha com as roupas dos dias 9 e 10'},
+     {t:'Mala grande quase fechada', s:'Faltando só a roupa de esqui de amanhã de manhã'},
+     {t:'Protetor solar e goggles', s:'De novo — o sol na neve é forte'}
+   ],
+   seq:[
+     {kind:'hotel', p:'manha', time:'~8h30', text:'<b>Saída do hotel</b> — de novo de roupa de esqui.'},
+     {kind:'move', p:'manha', mode:'bus', time:'~8h30', text:'Shuttle gratuito do Hakuba Valley até Hakuba Goryu / 47, ~25 min.'},
+     {kind:'stop', p:'manha', time:'~9h15', title:'Esqui em Goryu & Hakuba 47', desc:'Duas estações ligadas, com pistas na floresta. Passe Hakuba Valley (vale todas as áreas) ~¥11.100 (R$400), ou repetir o de Happo.', url:'https://www.hakubavalley.com/en/', img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/yuki.webp', key:'jp-alpes', cap:'Alpes de Hakuba'},
+     {kind:'meal', p:'tarde', time:'~12h30', title:'Almoço na montanha', sub:''},
+     {kind:'stop', p:'tarde', time:'~13h30', title:'Tarde nas pistas', desc:'Últimas descidas boas da viagem — aproveitar com calma.', url:null, img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-esqui.webp', key:'jp-pistas2', cap:'Nas pistas'},
+     {kind:'move', p:'noite', mode:'bus', time:'~16h30', text:'Shuttle ou táxi de volta ao hotel, ~25 min.'},
+     {kind:'stop', p:'noite', time:'~17h', title:'Onsen + arrumar as malas', desc:'Banho quente e deixar a bagagem pronta: malinha pros dias 9 e 10, mala grande quase fechada.', url:null, img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-onsen.webp', key:'jp-onsen-yuki2', cap:'Onsen'},
+     {kind:'meal', p:'noite', time:'~19h', title:'Jantar no hotel', sub:'Servido até 19h30'}
+   ]},
+
+  {type:'etapa', kanji:'黎明', name:'Reimei', place:'Nagoya &amp; Fuji', dates:'8 – 10 jan',
+   epi:'Antes da luz, a montanha é só contorno. A primeira claridade a revela inteira, e o olhar, enfim, se levanta.'},
+
+  {type:'day', dow:'Quinta · 8 jan', city:'Hakuba → Nagoya', title:'Descer das <span>montanhas</span>', tagline:'Meia manhã de esqui e o trem até Nagoya',
+   weather:[{per:'Manhã',k:'manha',t:'-5°C',d:'Neve, última manhã',ic:'cloud'},{per:'Tarde',k:'tarde',t:'3°C',d:'Estrada descendo',ic:'cloudsun'},{per:'Noite',k:'noite',t:'6°C',d:'Nagoya, mais ameno',ic:'moon'}],
+   check:[
+     {t:'Reservar o assento do expresso Shinano', s:'Com antecedência — é véspera de feriado prolongado'},
+     {t:'Guardar a roupa de esqui na mala grande', s:'Depois do esqui e do onsen'},
+     {t:'Despachar a mala grande no Mominoki', s:'Pro Prince Smart Inn Ebisu (Tóquio) — daqui, só a malinha'}
+   ],
+   seq:[
+     {kind:'stop', p:'manha', time:'~9h', title:'Última meia diária de esqui', desc:'As últimas descidas, até ~13h30, e devolver o equipamento.', url:null, img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-esqui.webp', key:'jp-esqui-ultima', cap:'Esqui em Hakuba'},
+     {kind:'stop', p:'tarde', time:'~13h30', title:'Onsen + trocar de roupa', desc:'Banho e guardar a roupa de esqui na mala grande.', url:null, img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-onsen.webp', key:'jp-onsen-reimei', cap:'Onsen'},
+     {kind:'hotel', p:'tarde', time:'~14h30', text:'<b>Despachar a mala no Mominoki</b> — pro Prince Smart Inn Ebisu (Tóquio). Daqui, só a malinha e a mochila.'},
+     {kind:'move', p:'tarde', mode:'car', time:'~15h40', text:'Táxi do hotel até a estação de Hakuba, ~10 min.'},
+     {kind:'move', p:'tarde', mode:'train', time:'15h57', text:'Trem local Hakuba → Shinano-Omachi → Matsumoto; em Matsumoto, expresso Shinano até Nagoya. Chega ~20h. ~¥7.300 (R$262), não comprado — reservar o assento do Shinano.'},
+     {kind:'hotel', p:'noite', time:'~20h', text:'<b>Check-in — Four Points by Sheraton Nagoya Station</b> (na própria estação)'},
+     {kind:'meal', p:'noite', time:'~20h30', title:'Jantar', sub:'Na região da estação de Nagoya'}
+   ]},
+
+  {type:'day', dow:'Sexta · 9 jan', city:'Nagoya → Kawaguchiko', title:'A Toyota e a estrada pro <span>Fuji</span>', tagline:'O museu de manhã, o lago ao anoitecer',
+   weather:[{per:'Manhã',k:'manha',t:'4°C',d:'Sol em Nagoya',ic:'sun'},{per:'Tarde',k:'tarde',t:'6°C',d:'Viagem',ic:'cloudsun'},{per:'Noite',k:'noite',t:'-2°C',d:'Kawaguchiko, gelado',ic:'moon'}],
+   check:[
+     {t:'Comprar no Japão o trem-bala e o ônibus pro Fuji', s:'Trem-bala na máquina; ônibus no guichê/konbini'},
+     {t:'Confirmar o Mizno Hotel até 1/01', s:'O quarto com vista do Fuji'}
+   ],
+   seq:[
+     {kind:'hotel', p:'manha', time:'~8h30', text:'<b>Saída do hotel</b> — Four Points Nagoya'},
+     {kind:'move', p:'manha', mode:'train', time:'~8h40', text:'Metrô/trem até o Techno Museum, ~15 min — ¥210 (R$8).'},
+     {kind:'stop', p:'manha', time:'~9h', title:'Museu da Toyota (Techno Museum)', desc:'A história e a engenharia da Toyota, dos teares às montadoras — você fez questão de ver.', url:'https://www.tcmit.org/english/', img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-toyota.webp', key:'jp-toyota', cap:'Museu da Toyota'},
+     {kind:'meal', p:'tarde', time:'~12h30', title:'Almoço', sub:'Na estação de Nagoya, antes de viajar'},
+     {kind:'move', p:'tarde', mode:'train', time:'~13h30', text:'Pra Kawaguchiko. Opção 1: trem-bala Nagoya → Mishima (~1h, ~¥6.000/R$216) + ônibus até Kawaguchiko (~¥2.300/R$83). Opção 2: ônibus direto Fujikyu, sem troca (~4h25). Nenhum comprado — comprar no Japão.'},
+     {kind:'hotel', p:'noite', time:'~17h30', text:'<b>Check-in — Mizno Hotel (Kawaguchiko)</b>. Quarto com varanda e vista do Fuji e do lago.'},
+     {kind:'meal', p:'noite', time:'~19h', title:'Jantar', sub:'Em Kawaguchiko'}
+   ]},
+
+  {type:'day', dow:'Sábado · 10 jan', city:'Kawaguchiko → Tóquio', title:'O dia do <span>Fuji</span>', tagline:'O amanhecer na montanha e a chegada a Tóquio',
+   weather:[{per:'Manhã',k:'manha',t:'-4°C',d:'Gelado e ventoso',ic:'sun'},{per:'Tarde',k:'tarde',t:'5°C',d:'Sol',ic:'cloudsun'},{per:'Noite',k:'noite',t:'3°C',d:'Tóquio',ic:'moon'}],
+   check:[
+     {t:'Pegar a mala no locker antes do trem', s:'Em Kawaguchiko'},
+     {t:'Fuji Excursion já comprado — retirar no guichê Fujikyu', s:'Código E51504'},
+     {t:'O lustre do Yebisu Garden Place acaba em 11/01', s:'Ver hoje à noite'}
+   ],
+   seq:[
+     {kind:'stop', p:'manha', time:'~6h30', title:'O Fuji da janela', desc:'Acordar com o Monte Fuji na janela e tomar café com calma — o amanhecer que dá nome à etapa.', url:null, img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/fuji.webp', key:'jp-fuji', cap:'Monte Fuji'},
+     {kind:'move', p:'manha', mode:'train', time:'~8h30', text:'Trem Kawaguchiko → Shimoyoshida, ~15 min — ¥170 (R$6).'},
+     {kind:'stop', p:'manha', time:'~8h45', title:'Pagode Chureito', desc:'Subir os 398 degraus até o pagode: a vista clássica do Fuji emoldurado, iluminado de frente pela manhã.', url:'https://www.arakura.net/', img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-chureito.webp', key:'jp-chureito', cap:'Pagode Chureito'},
+     {kind:'move', p:'tarde', mode:'bus', time:'~10h30', text:'Ônibus Green Line até as cavernas, ~30 min (a cada 30 min, 9h10–16h40) — ~¥1.600 (R$58) ida e volta.'},
+     {kind:'stop', p:'tarde', time:'~11h', title:'Cavernas de gelo e de vento', desc:'A caverna de gelo (Narusawa) e a de vento (Fugaku), na floresta de Aokigahara. Sem teleférico.', url:null, img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-cavernas.webp', key:'jp-cavernas', cap:'Cavernas de gelo'},
+     {kind:'meal', p:'tarde', time:'~13h', title:'Almoço + pegar a mala', sub:'Em Kawaguchiko, antes do trem'},
+     {kind:'move', p:'tarde', mode:'train', time:'16h48', text:'Fuji Excursion 44 direto Kawaguchiko → Shinjuku, chega 18h46 — já comprado (Car 3, assento 7D; reserva E51504). Retirar no guichê Fujikyu.'},
+     {kind:'move', p:'noite', mode:'train', time:'~18h50', text:'Shinjuku → Ebisu (linha Yamanote), ~10 min — ¥170 (R$6).'},
+     {kind:'hotel', p:'noite', time:'~19h15', text:'<b>Check-in — Prince Smart Inn Ebisu</b>'},
+     {kind:'stop', p:'noite', time:'~20h', title:'Yebisu Garden Place', desc:'O lustre gigante de cristal Baccarat no Garden Place — a iluminação acaba em 11/01, então é essa noite.', url:null, img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-yebisu.webp', key:'jp-yebisu', cap:'Yebisu Garden Place'},
+     {kind:'meal', p:'noite', time:'~21h', title:'Jantar', sub:'Em Ebisu, a vida de bairro à noite'}
+   ]},
+
+  {type:'etapa', kanji:'結び', name:'Musubi', place:'Tóquio', dates:'11 – 14 jan',
+   epi:'A cidade recolhe os fios dispersos. O que se viveu se ata num nó, e o círculo se fecha rente a um novo começo.'},
+
+  {type:'day', dow:'Domingo · 11 jan', city:'Tóquio', title:'Do <span>santuário</span> ao arranha-céu', tagline:'Meiji e Harajuku, o design de Roppongi, Shibuya à noite',
+   weather:[{per:'Manhã',k:'manha',t:'5°C',d:'Sol, seco',ic:'sun'},{per:'Tarde',k:'tarde',t:'10°C',d:'Ensolarado',ic:'cloudsun'},{per:'Noite',k:'noite',t:'4°C',d:'Frio, céu limpo',ic:'moon'}],
+   check:[
+     {t:'Comprar uma mala maior (Hands, Loft ou Muji)', s:'Pras compras de Kappabashi de amanhã'},
+     {t:'Lembrar: Air China e LATAM só 2 malas de 23 kg', s:'Ou levar bolsa dobrável de mão'},
+     {t:'Tax-free acima de ¥5.000 com passaporte', s:''}
+   ],
+   seq:[
+     {kind:'hotel', p:'manha', time:'~9h', text:'<b>Saída do hotel</b> — Prince Smart Inn Ebisu'},
+     {kind:'move', p:'manha', mode:'train', time:'~9h', text:'Linha Yamanote até Harajuku, ~8 min — ¥160 (R$6).'},
+     {kind:'stop', p:'manha', time:'~9h15', title:'Santuário Meiji', desc:'A floresta sagrada no meio da cidade, com os grandes portões torii de madeira.', url:'https://www.meijijingu.or.jp/en/', img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-meiji.webp', key:'jp-meiji', cap:'Santuário Meiji'},
+     {kind:'stop', p:'manha', time:'~10h45', title:'Harajuku & Takeshita-dori', desc:'A rua da moda jovem e das lojinhas coloridas.', url:null, img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-harajuku.webp', key:'jp-harajuku', cap:'Harajuku'},
+     {kind:'meal', p:'tarde', time:'~12h30', title:'Almoço', sub:'Em Omotesando ou Harajuku'},
+     {kind:'move', p:'tarde', mode:'train', time:'~14h', text:'Metrô até Roppongi, ~15 min — ¥210 (R$8).'},
+     {kind:'stop', p:'tarde', time:'~14h15', title:'21_21 Design Sight', desc:'O museu de design de Tadao Ando, no Tokyo Midtown.', url:'https://www.2121designsight.jp/en/', img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-2121.webp', key:'jp-2121', cap:'21_21 Design Sight'},
+     {kind:'stop', p:'tarde', time:'~16h', title:'Mori Art Museum & Tokyo City View', desc:'Arte contemporânea no alto da Mori Tower e o mirante no pôr do sol.', url:'https://www.mori.art.museum/en/', img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/tokyo.webp', key:'jp-tokyo', cap:'Tóquio'},
+     {kind:'move', p:'noite', mode:'train', time:'~17h30', text:'Metrô até Shibuya, ~10 min — ¥180 (R$7).'},
+     {kind:'stop', p:'noite', time:'~17h45', title:'Comprar a mala maior', desc:'Na Tokyu Hands, Loft ou Muji de Shibuya — pras compras de Kappabashi amanhã.', url:null},
+     {kind:'stop', p:'noite', time:'~18h30', title:'Cruzamento de Shibuya & Hachiko', desc:'O cruzamento mais movimentado do mundo e a estátua do cão Hachiko.', url:null, img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-shibuya.webp', key:'jp-shibuya', cap:'Shibuya e Hachiko'},
+     {kind:'stop', p:'noite', time:'~19h', title:'Shibuya Sky', desc:'O mirante aberto no topo, com a cidade inteira acesa embaixo. Ingresso ~¥2.500 (R$90), não comprado.', url:'https://www.shibuya-scramble-square.com/sky/', img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-shibuyasky.webp', key:'jp-shibuyasky', cap:'Shibuya Sky'},
+     {kind:'meal', p:'noite', time:'~20h30', title:'Jantar', sub:'Em Shibuya'},
+     {kind:'hotel', p:'noite', time:'~22h', text:'<b>Volta pro hotel</b> — Yamanote até Ebisu, ~5 min — ¥160 (R$6).'}
+   ]},
+
+  {type:'day', dow:'Segunda · 12 jan', city:'Tóquio', title:'Asakusa e o <span>sumô</span>', tagline:'A cozinha de Kappabashi, o templo e o show de sumô',
+   weather:[{per:'Manhã',k:'manha',t:'5°C',d:'Sol, seco',ic:'sun'},{per:'Tarde',k:'tarde',t:'10°C',d:'Ensolarado',ic:'cloudsun'},{per:'Noite',k:'noite',t:'4°C',d:'Frio',ic:'moon'}],
+   check:[
+     {t:'Sumô: Asakusa Sumo Theater, 16h', s:'Portas 15h30; depois das 16h10 não entra'},
+     {t:'Reserva JPN-110745773', s:'Nakaden Building 2F, Hanakawado 1-2-6'},
+     {t:'Compras em Kappabashi: tax-free acima de ¥5.000', s:'Com passaporte'}
+   ],
+   seq:[
+     {kind:'hotel', p:'manha', time:'~9h30', text:'<b>Saída do hotel</b> — Ebisu'},
+     {kind:'move', p:'manha', mode:'train', time:'~9h30', text:'Metrô até Asakusa, ~40 min — ¥260 (R$9).'},
+     {kind:'stop', p:'manha', time:'~10h15', title:'Kappabashi — a rua das cozinhas', desc:'A rua dos utensílios de cozinha e das facas japonesas — o seu paraíso. Tax-free acima de ¥5.000 com passaporte.', url:null, img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-kappabashi.webp', key:'jp-kappabashi', cap:'Kappabashi'},
+     {kind:'meal', p:'tarde', time:'~12h30', title:'Almoço', sub:'Em Asakusa'},
+     {kind:'stop', p:'tarde', time:'~13h30', title:'Senso-ji & Asakusa', desc:'O templo mais antigo de Tóquio, o portão Kaminarimon e a rua Nakamise.', url:'https://www.senso-ji.jp/english/', img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-sensoji.webp', key:'jp-sensoji', cap:'Senso-ji'},
+     {kind:'stop', p:'tarde', time:'16h', title:'Show de sumô — Asakusa Sumo Theater', desc:'O show de sumô (não o torneio). Portas às 15h30; depois das 16h10 não entra.', url:null, img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-sumo.webp', key:'jp-sumo', cap:'Show de sumô'},
+     {kind:'meal', p:'noite', time:'~18h30', title:'Jantar', sub:'Em Asakusa ou perto do hotel'},
+     {kind:'hotel', p:'noite', time:'~19h30', text:'<b>Volta pro hotel</b> — metrô até Ebisu, ~40 min — ¥260 (R$9).'}
+   ]},
+
+  {type:'day', dow:'Terça · 13 jan', city:'Tóquio', title:'Um dia na <span>DisneySea</span>', tagline:'O parque até o show noturno na baía',
+   weather:[{per:'Manhã',k:'manha',t:'5°C',d:'Sol',ic:'sun'},{per:'Tarde',k:'tarde',t:'10°C',d:'Ensolarado',ic:'cloudsun'},{per:'Noite',k:'noite',t:'4°C',d:'Frio na baía',ic:'moon'}],
+   check:[
+     {t:'Ingresso da DisneySea já comprado', s:''},
+     {t:'Ficar até o fechamento (~21h)', s:'Pro show noturno na baía'},
+     {t:'Almoço e jantar dentro do parque', s:''}
+   ],
+   seq:[
+     {kind:'hotel', p:'manha', time:'~8h', text:'<b>Saída do hotel</b> — Ebisu, cedo'},
+     {kind:'move', p:'manha', mode:'train', time:'~8h', text:'JR até Maihama (Tokyo Disney Resort), ~45 min — ¥410 (R$15).'},
+     {kind:'stop', p:'manha', time:'~9h', title:'Tokyo DisneySea', desc:'O dia inteiro no parque — o único DisneySea do mundo. Ingresso já comprado.', url:'https://www.tokyodisneyresort.jp/en/tds/', img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-disney.webp', key:'jp-disney', cap:'Tokyo DisneySea'},
+     {kind:'meal', p:'tarde', time:'~13h', title:'Almoço no parque', sub:''},
+     {kind:'stop', p:'noite', time:'~20h', title:'Show noturno na baía', desc:'Ficar até o fechamento (~21h) pro espetáculo de água e luz.', url:null, img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-baia.webp', key:'jp-baia', cap:'Fogos na baía'},
+     {kind:'move', p:'noite', mode:'train', time:'~21h30', text:'JR de volta a Ebisu, ~45 min — ¥410 (R$15).'}
+   ]},
+
+  {type:'day', dow:'Quarta · 14 jan', city:'Tóquio → Paris', title:'O último dia e o <span>voo</span>', tagline:'Kusama de manhã, e o adeus ao Japão à noite',
+   weather:[{per:'Manhã',k:'manha',t:'5°C',d:'Sol',ic:'sun'},{per:'Tarde',k:'tarde',t:'10°C',d:'Ensolarado',ic:'cloudsun'},{per:'Noite',k:'noite',t:'4°C',d:'Voo noturno',ic:'moon'}],
+   check:[
+     {t:'Check-out do Prince Smart Inn até as 11h', s:''},
+     {t:'Despachar as 2 malas pro aeroporto de Haneda', s:'Takkyubin, ~¥5.000–6.500 (R$180–235)'},
+     {t:'Museu Yayoi Kusama: entrada marcada pras 11h', s:''},
+     {t:'Voo Air China CA422, Haneda 21h', s:''}
+   ],
+   seq:[
+     {kind:'hotel', p:'manha', time:'~9h30', text:'<b>Check-out</b> (até 11h) e despachar as 2 malas pro Aeroporto de Haneda por takkyubin, ~¥5.000–6.500 (R$180–235). Viajar leve o resto do dia.'},
+     {kind:'move', p:'manha', mode:'train', time:'~10h30', text:'Metrô até o Museu Yayoi Kusama, ~25 min — ¥210 (R$8).'},
+     {kind:'stop', p:'manha', time:'11h', title:'Museu Yayoi Kusama', desc:'A entrada é marcada — a sua é às 11h. As salas de espelhos infinitos e as abóboras.', url:'https://yayoikusamamuseum.jp/', img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-kusama.webp', key:'jp-kusama', cap:'Museu Yayoi Kusama'},
+     {kind:'meal', p:'tarde', time:'~13h', title:'Almoço', sub:'Perto do museu'},
+     {kind:'stop', p:'tarde', time:'~14h30', title:'Experiência de caligrafia (shodō)', desc:'Uma última tarde japonesa, com pincel e tinta.', url:null, img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-shodo.webp', key:'jp-shodo', cap:'Caligrafia (shodō)'},
+     {kind:'move', p:'noite', mode:'train', time:'~18h', text:'Trem/monotrilho até o Aeroporto de Haneda, ~40 min — ¥500 (R$18). Pegar as malas no aeroporto.'},
+     {kind:'stop', p:'noite', time:'21h', title:'Voo Air China CA422 — Haneda → Pequim → Paris', desc:'O adeus ao Japão. O círculo se fecha; Paris começa do outro lado da noite.', url:null}
+   ]},
+
+  {type:'etapa', name:'França', place:'Paris', dates:'15 – 18 jan',
+   epi:'Fechar a viagem pela beleza: o design, a arte e o requinte de Paris afinam o olhar antes de voltar pra casa.'},
+
+  {type:'day', dow:'Quinta · 15 jan', city:'Paris', title:'Chegada a <span>Paris</span>', tagline:'Da manhã no CDG ao descanso, e o Déco Off',
+   weather:[{per:'Manhã',k:'manha',t:'4°C',d:'Cinza, úmido',ic:'cloud'},{per:'Tarde',k:'tarde',t:'7°C',d:'Nublado',ic:'cloud'},{per:'Noite',k:'noite',t:'2°C',d:'Frio',ic:'moon'}],
+   check:[
+     {t:'Transfer do CDG já combinado', s:''},
+     {t:'Deixar as malas em Buttes-Chaumont (19º)', s:''}
+   ],
+   seq:[
+     {kind:'stop', p:'manha', time:'7h', title:'Chegada — Aeroporto CDG', desc:'O fim da longa viagem desde Tóquio.', url:null, img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/paris.webp', key:'fr-chegada', cap:'Paris'},
+     {kind:'move', p:'manha', mode:'car', time:'~8h', text:'Transfer (táxi) já combinado do CDG até Buttes-Chaumont (19º), ~45 min.'},
+     {kind:'hotel', p:'manha', time:'~9h30', text:'<b>Buttes-Chaumont (19º)</b> — deixar as malas e descansar da viagem.'},
+     {kind:'stop', p:'tarde', time:'~14h', title:'Paris Déco Off', desc:'Se tiver pique: os showrooms de design em Saint-Germain (In the City / Déco Off).', url:'https://www.paris-deco-off.com/en/', img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/fr-decooff.webp', key:'fr-decooff', cap:'Déco Off'},
+     {kind:'meal', p:'noite', time:'~20h', title:'Jantar', sub:'Buttes-Chaumont (19º)'}
+   ]},
+
+  {type:'day', dow:'Sexta · 16 jan', city:'Paris', title:'<span>Maison&Objet</span>', tagline:'A feira o dia todo, e a noite de luz',
+   weather:[{per:'Manhã',k:'manha',t:'3°C',d:'Cinza',ic:'cloud'},{per:'Tarde',k:'tarde',t:'7°C',d:'Nublado',ic:'cloud'},{per:'Noite',k:'noite',t:'2°C',d:'Frio',ic:'moon'}],
+   check:[
+     {t:'Ingresso da Maison&Objet já resolvido', s:''},
+     {t:'RER B até Parc des Expositions (Villepinte)', s:'A feira fica fora do centro'}
+   ],
+   seq:[
+     {kind:'hotel', p:'manha', time:'~8h30', text:'<b>Saída — Buttes-Chaumont (19º)</b>'},
+     {kind:'move', p:'manha', mode:'train', time:'~8h30', text:'RER B até Parc des Expositions (Villepinte), ~35 min — ~€6 (R$35).'},
+     {kind:'stop', p:'manha', time:'~9h30', title:'Maison&Objet', desc:'A grande feira de design e decoração — o dia inteiro em Villepinte.', url:'https://www.maison-objet.com/en/paris', img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/fr-maison.webp', key:'fr-maison', cap:'Maison&Objet'},
+     {kind:'meal', p:'tarde', time:'~13h', title:'Almoço', sub:'Na feira'},
+     {kind:'move', p:'noite', mode:'train', time:'~18h', text:'RER B de volta a Paris, ~35 min — ~€6 (R$35).'},
+     {kind:'stop', p:'noite', time:'~20h', title:'Atelier des Lumières', desc:'Uma noite de arte imersiva (ou um passeio pelo Canal Saint-Martin / Belleville).', url:'https://www.atelier-lumieres.com/en', img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/fr-lumieres.webp', key:'fr-lumieres', cap:'Atelier des Lumières'},
+     {kind:'meal', p:'noite', time:'~21h30', title:'Jantar', sub:'Em Paris'}
+   ]},
+
+  {type:'day', dow:'Sábado · 17 jan', city:'Paris', title:'Orsay e o <span>Marais</span>', tagline:'Mary Cassatt de manhã, as soldes à tarde',
+   weather:[{per:'Manhã',k:'manha',t:'3°C',d:'Cinza',ic:'cloud'},{per:'Tarde',k:'tarde',t:'7°C',d:'Nublado',ic:'cloud'},{per:'Noite',k:'noite',t:'2°C',d:'Frio',ic:'moon'}],
+   check:[
+     {t:'Exposição de Mary Cassatt no Orsay', s:''},
+     {t:'Soldes — as liquidações de inverno', s:'No Marais (Merci, Fleux)'}
+   ],
+   seq:[
+     {kind:'hotel', p:'manha', time:'~9h30', text:'<b>Saída — Buttes-Chaumont (19º)</b>'},
+     {kind:'move', p:'manha', mode:'train', time:'~9h30', text:'Metrô até o Museu d\'Orsay, ~20 min — €2,15 (R$13).'},
+     {kind:'stop', p:'manha', time:'~10h', title:'Museu d\'Orsay', desc:'A coleção impressionista e a exposição de Mary Cassatt.', url:'https://www.musee-orsay.fr/en', img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/fr-orsay.webp', key:'fr-orsay', cap:'Museu d’Orsay'},
+     {kind:'meal', p:'tarde', time:'~13h', title:'Almoço', sub:'Em Saint-Germain'},
+     {kind:'move', p:'tarde', mode:'train', time:'~14h30', text:'Metrô até o Marais, ~15 min — €2,15 (R$13).'},
+     {kind:'stop', p:'tarde', time:'~14h45', title:'O Marais', desc:'As soldes de inverno e as lojas de design Merci e Fleux.', url:null, img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/fr-marais.webp', key:'fr-marais', cap:'O Marais'},
+     {kind:'meal', p:'noite', time:'~19h', title:'Jantar num bistrô', sub:'No 19º (Buttes-Chaumont)'}
+   ]},
+
+  {type:'day', dow:'Domingo · 18 jan', city:'Paris → São Paulo', title:'O voo de <span>volta</span>', tagline:'O fim da viagem, de volta ao verão',
+   weather:[{per:'Manhã',k:'manha',t:'3°C',d:'Cinza',ic:'cloud'},{per:'Tarde',k:'tarde',t:'—',d:'Em voo',ic:'cloudsun'},{per:'Noite',k:'noite',t:'—',d:'Chega no verão',ic:'moon'}],
+   check:[
+     {t:'Voo LATAM ~12h05 — CDG → São Paulo (GRU)', s:''},
+     {t:'Franquia: 2 malas de 23 kg', s:''}
+   ],
+   seq:[
+     {kind:'hotel', p:'manha', time:'~8h', text:'<b>Saída de Buttes-Chaumont (19º)</b> rumo ao aeroporto.'},
+     {kind:'move', p:'manha', mode:'car', time:'~8h30', text:'Transfer (táxi) já combinado de Buttes-Chaumont até o CDG, ~45 min.'},
+     {kind:'stop', p:'tarde', time:'12h05', title:'Voo LATAM — CDG → São Paulo (GRU)', desc:'De volta pra casa e pro verão brasileiro. O círculo se fecha.', url:null}
+   ]},
+
+  {type:'coda', epi:'Volta-se sempre ao começo — mas nunca ao mesmo.'}
+];
+const LOOKS = {"30-12": [{"src": "look/30-12-noite.jpg", "label": "Noite"}], "31-12": [{"src": "look/31-12-dia.jpg", "label": "Dia"}, {"src": "look/31-12-noite.jpg", "label": "Noite"}], "01-01": [{"src": "look/01-01.jpg", "label": ""}], "02-01": [{"src": "look/02-01.jpg", "label": ""}], "03-01": [{"src": "look/03-01.jpg", "label": ""}], "04-01": [{"src": "look/04-01-dia.jpg", "label": "Dia"}, {"src": "look/04-01-noite.jpg", "label": "Noite"}], "05-01": [{"src": "look/05-01.jpg", "label": ""}], "06-01": [{"src": "look/06-01-dia.jpg", "label": "Dia"}, {"src": "look/06-01-noite.jpg", "label": "Noite"}], "07-01": [{"src": "look/07-01-dia.jpg", "label": "Dia"}, {"src": "look/07-01-noite.jpg", "label": "Noite"}], "08-01": [{"src": "look/08-01.jpg", "label": ""}], "09-01": [{"src": "look/09-01.jpg", "label": ""}], "10-01": [{"src": "look/10-01-dia.jpg", "label": "Dia"}, {"src": "look/10-01-noite.jpg", "label": "Noite"}], "11-01": [{"src": "look/11-01-dia.jpg", "label": "Dia"}, {"src": "look/11-01-noite.jpg", "label": "Noite"}], "12-01": [{"src": "look/12-01.jpg", "label": ""}], "13-01": [{"src": "look/13-01.jpg", "label": ""}], "14-01": [{"src": "look/14-01.jpg", "label": ""}], "15-01": [{"src": "look/15-01.jpg", "label": ""}], "16-01": [{"src": "look/16-01-dia.jpg", "label": "Dia"}, {"src": "look/16-01-noite.jpg", "label": "Noite"}], "17-01": [{"src": "look/17-01-dia.jpg", "label": "Dia"}, {"src": "look/17-01-noite.jpg", "label": "Noite"}], "18-01": [{"src": "look/18-01.jpg", "label": ""}]};
+const SYM = {'México': "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#e8b31e\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><ellipse cx=\"11.5\" cy=\"13.5\" rx=\"7\" ry=\"5\" transform=\"rotate(-25 11.5 13.5)\"/><path d=\"M15.8 8.2c1.3-1.6 3-2.1 4.7-1.6-.3 1.7-1.2 3.2-2.9 3.7\"/></svg>", 'Estados Unidos': "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"4\" y=\"9\" width=\"16\" height=\"11\" rx=\"1\"/><path d=\"M4 13h16M12 9v11\"/><path d=\"M12 9c-1-3-2-4-3.3-3.6C7.3 5.8 7.6 8 9 8.6 10 9 12 9 12 9ZM12 9c1-3 2-4 3.3-3.6C16.7 5.8 16.4 8 15 8.6 14 9 12 9 12 9Z\"/></svg>", 'França': "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"><path d=\"M13 12a1.6 1.6 0 1 1-1.6-1.6A3.6 3.6 0 0 1 15 14a5.6 5.6 0 0 1-5.6 5.6A7.6 7.6 0 0 1 1.8 12 9.6 9.6 0 0 1 11.4 2.4c3 0 5.7 1.3 7.6 3.4\"/></svg>"};
+const ICON={
+ look:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a2 2 0 0 0-1 3.7L3 12.5c-1 .7-.6 2.3.6 2.5h16.8c1.2-.2 1.6-1.8.6-2.5L13 6.7A2 2 0 0 0 12 3z"/><path d="M4 15h16"/></svg>',
+ pend:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l2 2 4-4"/><rect x="3" y="4" width="18" height="16" rx="2"/></svg>',
+ rot:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1.3"/><circle cx="3.5" cy="12" r="1.3"/><circle cx="3.5" cy="18" r="1.3"/></svg>',
+ flip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a8 8 0 0 1 14-5l2 2M21 13a8 8 0 0 1-14 5l-2-2"/><path d="M19 3v5h-5M5 21v-5h5"/></svg>',
+ cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2h6.8L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.1"/></svg>',
+ ecl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><ellipse cx="12" cy="12" rx="9.4" ry="4.6" transform="rotate(-22 12 12)"/><circle cx="10.3" cy="7.7" r="2" fill="currentColor" stroke="none"/><path d="M10.3 5.1V3.9M10.3 10.3v1.2M8 7.7H6.8M12.6 7.7h1.2"/></svg>',
+ pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>',
+ train:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="13" rx="3"/><path d="M5 11h14M9 20l-2 2M15 20l2 2"/></svg>',
+ walk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="1.6"/><path d="M11 21l2-6-3-2 1-5 3 3 3 1M8 21l2-5"/></svg>',
+ bus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="13" rx="2"/><path d="M4 11h16M8 20l-1 1M16 20l1 1"/><circle cx="8" cy="14" r="1"/><circle cx="16" cy="14" r="1"/></svg>',
+ car:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16l1.5-5.5A2 2 0 0 1 8.4 9h7.2a2 2 0 0 1 1.9 1.5L19 16M4 16h16v3H4z"/><circle cx="7.5" cy="19" r="1"/><circle cx="16.5" cy="19" r="1"/></svg>',
+ move:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+ meal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v7a2 2 0 0 0 4 0V3M6 10v11M18 3c-1.5 0-3 1.5-3 5s1.5 4 3 4m0 0v3"/></svg>',
+ hotel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v16M15 9h5a1 1 0 0 1 1 1v11M7 8h2M7 12h2"/></svg>'
+};
+const CC={'Capa':'#8a817a','México':'#8f720f','EUA':'#B4532F','Japão':'#b5322a','França':'#3E5C76','Bastidores':'#8a817a'};
+const COF={'México':'México','Estados Unidos':'EUA','Miyako':'Japão','Takumi':'Japão','Yuki':'Japão','Reimei':'Japão','Musubi':'Japão','França':'França'};
+const JP=['Miyako','Takumi','Yuki','Reimei','Musubi'];
+const MES={jan:'01',fev:'02',mar:'03',abr:'04',mai:'05',jun:'06',jul:'07',ago:'08',set:'09',out:'10',nov:'11',dez:'12'};
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function dkey(dow){ const p=dow.split('\u00b7')[1].trim().split(/\s+/); return p[0].padStart(2,'0')+'-'+MES[p[1]]; }
+
+let pages=[],cc='Capa',ce=null;
+for(const b of BOOK){
+  if(b.type==='book') pages.push({k:'cover',d:b,c:'Capa',e:null});
+  else if(b.type==='etapa'){ cc=COF[b.name]; ce=b.name; pages.push({k:'etapa',d:b,c:cc,e:b.name}); }
+  else if(b.type==='enso') pages.push({k:'enso',d:b,c:'Japão',e:null});
+  else if(b.type==='marcos') pages.push({k:'marcos',d:b,c:cc,e:ce});
+  else if(b.type==='day') pages.push({k:'day',d:b,c:cc,e:ce});
+  else if(b.type==='coda') pages.push({k:'coda',d:b,c:'Bastidores',e:null});
+}
+const firstOf={}; pages.forEach((p,i)=>{ if(!(p.c in firstOf)) firstOf[p.c]=i; });
+
+function pg(p,inner){ return `<section class="page" style="--ac:${CC[p.c]}">${inner}</section>`; }
+function album(img,cap,desc,idx,time,key){ const cls=idx%2?'r-even':'r-odd';
+  return `<div class="album ${cls}" onclick="flip(this)"><div class="inner">
+    <div class="face front"><img src="${img}" alt="${cap}" loading="lazy">
+      <div class="cap"><b>${cap}</b>${desc?`<span class="cd">${desc}</span>`:''}</div>
+      ${time?`<div class="meta"><div class="tm">${time}</div></div>`:''}
+      <span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span><div class="flipic">${ICON.flip}</div></div>
+    <div class="face back" data-key="${key||''}" data-cap="${esc(cap||'')}" data-desc="${esc(desc||'')}"></div>
+  </div></div>`; }
+
+function rCover(p){ return pg(p,`<div class="cover"><div class="comp">${ICON.ecl}</div><div class="ttl"><span>Eclíptica</span></div><div class="dt">${p.d.dates}</div><div class="sb">${p.d.sub}</div><div class="open">deslize para abrir →</div></div>`); }
+function rEtapa(p){ const b=p.d; const sym=b.kanji?`<div class="kanji">${b.kanji}</div>`:(SYM[b.name]?`<div class="sym">${SYM[b.name]}</div>`:'');
+  return pg(p,`<div class="divider">${sym}<div class="dname">${b.name}</div><div class="dplace">${b.place}</div><div class="ddates">${b.dates}</div><div class="depi">${b.epi}</div></div>`); }
+function rEnso(p){ let chips='';
+  pages.forEach((q,qi)=>{ if(q.k==='etapa'&&q.c==='Japão'){ chips+=`<span class="dchip" onclick="goPage(${qi})"><b>${q.d.name}</b><small>${q.d.dates}</small></span>`; } });
+  return pg(p,`<div class="ensopage"><div class="enso"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"><path d="M70 26a40 40 0 1 0 12 15"/></svg></div><div class="edepi">${p.d.epi}</div><div class="dindexlab">Japão — toque numa etapa</div><div class="dindex etapas">${chips}</div></div>`); }
+function rCoda(p){ return pg(p,`<div class="codapage"><div class="comp" style="color:var(--neutro);width:70px;height:70px">${ICON.ecl}</div><div class="edepi" style="max-width:26ch;font-size:18px;margin-top:4px">${p.d.epi}</div><div class="bastlab">Bastidores — perrengues &amp; outros acontecimentos</div><div id="composer" class="composer"></div><div id="bastList" class="bastlist"></div></div>`); }
+function rMarcos(p){ let odd=0; const body=p.d.items.map(it=>album(it.img,it.cap||it.title,it.desc,odd++,null,it.key)).join('');
+  return pg(p,`<div class="ph2"><h1>${p.c==='EUA'?'Estados Unidos':p.c}</h1><div class="sub2">os momentos</div></div><div class="seq">${body}</div>`); }
+function rDay(p,i){ const d=p.d; const wk=d.dow.split('\u00b7')[0].trim(); const pp=d.dow.split('\u00b7')[1].trim().split(/\s+/); const num=pp[0], mo=pp[1];
+  const look=LOOKS[dkey(d.dow)]; const chip=(p.e&&COF[p.e]==='Japão')?`<span class="etapa">${p.e}</span>`:'';
+  let odd=0; const body=d.seq.map(it=>{
+    if(it.kind==='stop'&&it.img) return album(it.img,it.cap||it.title,it.desc,odd++,it.time,it.key);
+    if(it.kind==='stop') return `<div class="ritem"><span class="ri">${ICON.pin}</span><span class="rt">${it.time||''}</span><span><b>${it.title}</b>${it.desc?' — '+it.desc:''}</span></div>`;
+    if(it.kind==='meal') return `<div class="ritem"><span class="ri">${ICON.meal}</span><span class="rt">${it.time||''}</span><span><b>${it.title}</b>${it.sub?' · '+it.sub:''}</span></div>`;
+    if(it.kind==='hotel') return `<div class="ritem"><span class="ri">${ICON.hotel}</span><span class="rt">${it.time||''}</span><span>${it.text}</span></div>`;
+    return `<div class="ritem"><span class="ri">${ICON[it.mode]||ICON.move}</span><span class="rt">${it.time||''}</span><span>${it.text}${it.opt?` <span class="opt">${it.opt}</span>`:''}</span></div>`;
+  }).join('');
+  const tools=`<div class="tools"><div class="tool robtn" onclick="toggleRot(this)">${ICON.rot}</div></div>`;
+  return pg(p,`<div class="ph"><div class="num">${num}<div class="mo">${mo}</div></div><div class="mid"><div class="dow">${wk}</div><h1>${d.title}</h1><div class="where">${d.city}</div>${chip}</div>${tools}</div><div class="tagline">${d.tagline}</div><div class="seq">${body}</div>`); }
+
+const deck=document.getElementById('deck');
+deck.innerHTML = pages.map((p,i)=> p.k==='cover'?rCover(p): p.k==='etapa'?rEtapa(p): p.k==='enso'?rEnso(p): p.k==='marcos'?rMarcos(p): p.k==='coda'?rCoda(p): rDay(p,i)).join('');
+
+const TABS=['Capa','México','EUA','Japão','França','Bastidores'];
+document.getElementById('tabs').innerHTML=TABS.map(t=>`<div class="tab" data-tab="${t}" style="color:${CC[t]}" onclick="goCountry('${t}')">${t}</div>`).join('');
+const dots=document.getElementById('dots'); dots.innerHTML=pages.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('');
+
+function goCountry(t){ if(firstOf[t]!=null) goPage(firstOf[t]); }
+function goPage(i){ deck.scrollTo({left:i*deck.clientWidth,behavior:'smooth'}); }
+function updateSub(i){ const bar=document.getElementById('subbar'); if(pages[i].c!=='Japão'){ bar.style.display='none'; return; }
+  const cur=JP.indexOf(pages[i].e||''); bar.innerHTML=JP.map((_,k)=>`<span class="seg" style="${k===cur?`background:${CC['Japão']}`:''}"></span>`).join('');
+  const t=document.querySelector('.tab[data-tab="Japão"]'); bar.style.display='flex'; bar.style.left=t.offsetLeft+'px'; bar.style.width=t.offsetWidth+'px'; }
+function updateTab(i){ const c=pages[i].c; document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('on',el.dataset.tab===c)); updateSub(i); }
+deck.addEventListener('scroll',()=>{ const i=Math.round(deck.scrollLeft/deck.clientWidth); [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i)); updateTab(i); const h=document.getElementById('hint'); if(h)h.style.opacity='0'; },{passive:true});
+updateTab(0);
+
+function setH(al){ const inner=al.querySelector('.inner'), ar=parseFloat(al.dataset.ar), back=al.querySelector('.back'); if(!ar||!back.classList.contains('filled')){ inner.style.height=''; return; } const bb=back.querySelector('.bcapbar'); const w=inner.clientWidth, capH=bb?(bb.offsetHeight||44):0; inner.style.height=Math.round(w/ar+capH)+'px'; }
+let _dx=0,_dy=0,_moved=false;
+document.addEventListener('pointerdown',e=>{ _dx=e.clientX; _dy=e.clientY; _moved=false; },{passive:true});
+document.addEventListener('pointermove',e=>{ if(Math.abs(e.clientX-_dx)>10||Math.abs(e.clientY-_dy)>10) _moved=true; },{passive:true});
+function flip(el){ if(event.target.closest('.addm')||event.target.closest('.up'))return; if(_moved && event.target.closest('.ctrack'))return; el.classList.toggle('flip'); const inner=el.querySelector('.inner'); if(el.classList.contains('flip')) setH(el); else inner.style.height=''; }
+const K=new URLSearchParams(location.search).get('k')||''; let CANEDIT=false; const PHOTOS={}; let BAST=[];
+async function apiPhoto(blob){ const r=await fetch('/api/photo?k='+encodeURIComponent(K),{method:'POST',headers:{'content-type':blob.type||'image/jpeg'},body:blob}); if(!r.ok) throw new Error('upload '+r.status); return r.json(); }
+async function apiJSON(path,obj){ const r=await fetch(path+'?k='+encodeURIComponent(K),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(obj)}); if(!r.ok) throw new Error('save '+r.status); return r.json(); }
+function camLabel(key,cls){ return `<label class="${cls}" onclick="event.stopPropagation()">${ICON.cam}<input type="file" accept="image/*" multiple onchange="upPhoto(event,'${key}')"></label>`; }
+function paintBack(el){ const key=el.dataset.key, cap=el.dataset.cap||'', desc=el.dataset.desc||'', ids=PHOTOS[key]||[], al=el.closest('.album');
+  if(ids.length){ el.classList.add('filled');
+    el.innerHTML=`<div class="bwrap"><div class="ctrack">${ids.map(id=>`<img src="${/^https?:/.test(id)?id:'/foto/'+encodeURIComponent(id)}" alt="">`).join('')}</div>${ids.length>1?`<div class="cdots">${ids.map((_,k)=>`<i class="${k?'':'on'}"></i>`).join('')}</div>`:''}${CANEDIT?camLabel(key,'addm'):''}</div><div class="bcapbar"><b>${esc(cap)}</b>${desc?`<span class="bcd">${esc(desc)}</span>`:''}<span class="flipback">${ICON.flip}</span></div>`;
+    const first=el.querySelector('.ctrack img'), apply=()=>{ al.dataset.ar=(first.naturalWidth&&first.naturalHeight)?(first.naturalWidth/first.naturalHeight):1.5; if(al.classList.contains('flip')) setH(al); };
+    if(first){ if(first.complete&&first.naturalWidth) apply(); else first.onload=apply; }
+    const track=el.querySelector('.ctrack'),dd=el.querySelector('.cdots');
+    if(dd&&track) track.addEventListener('scroll',()=>{ const k=Math.round(track.scrollLeft/track.clientWidth); [...dd.children].forEach((x,j)=>x.classList.toggle('on',j===k)); },{passive:true}); }
+  else if(CANEDIT){ el.classList.remove('filled'); al.removeAttribute('data-ar'); el.innerHTML=`<span class="plus">+</span><span class="bt">Adicionar sua foto</span><span class="bs">toque na câmera</span>${camLabel(key,'up')}`; }
+  else { el.classList.remove('filled'); al.removeAttribute('data-ar'); el.innerHTML=`<span class="bt" style="font-size:13px;color:var(--soft)">foto em breve</span>`; }
+}
+function paintAllBacks(){ document.querySelectorAll('.back[data-key]').forEach(paintBack); }
+function resize(file){ return new Promise(res=>{ const img=new Image(),u=URL.createObjectURL(file); img.onload=()=>{ let w=img.width,h=img.height,M=1400; if(w>M){h=Math.round(h*M/w);w=M;} const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h); c.toBlob(b=>{URL.revokeObjectURL(u);res(b||file);},'image/jpeg',.82);}; img.onerror=()=>{URL.revokeObjectURL(u);res(file);}; img.src=u; }); }
+async function upPhoto(e,key){ const files=[...e.target.files]; if(!files.length)return; e.target.value=''; if(!CANEDIT){ alert('Use seu link de edição (com a chave) para adicionar fotos.'); return; }
+  const lab=e.target.closest('label'); if(lab)lab.style.opacity='.5';
+  try{ const add=[]; for(const f of files){ const b=await resize(f); const a=await apiPhoto(b); add.push(a.id); }
+    const ids=(PHOTOS[key]||[]).concat(add); await apiJSON('/api/setfotos',{key,ids}); PHOTOS[key]=ids;
+    document.querySelectorAll('.back[data-key="'+key+'"]').forEach(paintBack);
+  }catch(err){ alert('Não consegui salvar: '+((err&&err.message)||err)); }
+  if(lab)lab.style.opacity=''; }
+function fmtd(s){ const p=String(s||'').split('-'); return p.length===3?p[2]+'/'+p[1]:''; }
+function paintComposer(){ const c=document.getElementById('composer'); if(!c)return; if(!CANEDIT){ c.innerHTML=''; return; }
+  c.innerHTML=`<div class="cbox"><div class="cfields"><input id="bdate" type="date"><input id="bloc" type="text" placeholder="Local"></div><textarea id="bcap" placeholder="Legenda — o perrengue, a história, o que rolou..."></textarea><div class="thumbs" id="bthumbs"></div><div class="crow"><label class="addbtn">${ICON.cam} fotos<input id="bfiles" type="file" accept="image/*" multiple></label><button class="save" id="bsave" disabled>Salvar</button></div></div>`;
+  const fi=document.getElementById('bfiles'),th=document.getElementById('bthumbs'),sv=document.getElementById('bsave'),ta=document.getElementById('bcap'),dt=document.getElementById('bdate'),lo=document.getElementById('bloc'); let pend=[];
+  const upd=()=>{ sv.disabled=(pend.length===0 && ta.value.trim()==='' && lo.value.trim()===''); };
+  fi.onchange=e=>{ pend=pend.concat([...e.target.files]); e.target.value=''; th.innerHTML=pend.map(f=>`<img src="${URL.createObjectURL(f)}">`).join(''); upd(); };
+  ta.oninput=upd; lo.oninput=upd;
+  sv.onclick=async()=>{ if(!CANEDIT){ alert('Use seu link de edição para adicionar.'); return; } sv.disabled=true; sv.textContent='Salvando...';
+    try{ const ids=[]; for(const f of pend){ const b=await resize(f); const a=await apiPhoto(b); ids.push(a.id); } const id='m'+Date.now()+Math.floor(Math.random()*999);
+      const entry={id,ids, cap:ta.value.trim(), local:lo.value.trim(), data:dt.value, ts:Date.now()}; await apiJSON('/api/bastidores',entry); BAST=BAST.filter(x=>x.id!==id).concat(entry); renderBastList(BAST); pend=[]; th.innerHTML=''; ta.value=''; lo.value=''; dt.value=''; }catch(err){ alert('Não consegui salvar: '+((err&&err.message)||err)); }
+    sv.textContent='Salvar'; upd(); }; }
+function renderBastList(src){ const el=document.getElementById('bastList'); if(!el)return;
+  const items=(src||[]).slice().sort((a,b)=> (a.data||'').localeCompare(b.data||'') || (a.ts||0)-(b.ts||0));
+  if(!items.length){ el.innerHTML = CANEDIT?'':'<div class="bastempty">em breve</div>'; return; }
+  el.innerHTML=items.map(it=>{ const ids=it.ids||[]; const car=ids.length?`<div class="bcar"><div class="bctrack">${ids.map(id=>`<img src="${/^https?:/.test(id)?id:'/foto/'+encodeURIComponent(id)}">`).join('')}</div></div>`:'';
+    const dd=fmtd(it.data), loc=it.local?esc(it.local):''; const meta=(dd||loc)?`<div class="bmeta">${[dd,loc].filter(Boolean).join(' · ')}</div>`:''; const cap=it.cap?`<div class="bcap">${esc(it.cap)}</div>`:'';
+    const txt=(meta||cap)?`<div class="btext">${meta}${cap}</div>`:''; return `<div class="bentry">${car}${txt}</div>`; }).join(''); }
+(async()=>{ try{ if(K){ const r=await fetch('/api/check?k='+encodeURIComponent(K)); CANEDIT=r.ok && ((await r.json()).ok===true); } }catch(_){}
+  paintComposer();
+  try{ const r=await fetch('/api/data'); if(r.ok){ const d=await r.json(); Object.assign(PHOTOS, d.fotos||{}); BAST=d.bastidores||[]; } }catch(_){}
+  paintAllBacks(); renderBastList(BAST); })();
+function toggleRot(btn){ const on=document.body.classList.toggle('ro'); document.querySelectorAll('.robtn').forEach(b=>b.classList.toggle('active',on)); }
+function openLook(i){ const look=LOOKS[dkey(pages[i].d.dow)]; if(!look)return;
+  document.getElementById('lookBody').innerHTML=look.map(x=>`${x.label?`<div class="llab">${x.label}</div>`:''}<img src="${x.src}" alt="look">`).join(''); show('lookSheet'); }
+function openPend(i){ const d=pages[i].d; const pre=d.pre||''; const ck=d.check||[];
+  document.getElementById('pendBody').innerHTML=(pre?`<div class="prenote">${pre}</div>`:'')+ck.map(c=>`<div class="chk" onclick="this.classList.toggle('on')"><div class="box">✓</div><div class="lbl">${c.t}<small>${c.s||''}</small></div></div>`).join(''); show('pendSheet'); }
+function show(id){ document.getElementById('scrim').classList.add('on'); document.getElementById(id).classList.add('on'); }
+function closeSheets(){ document.getElementById('scrim').classList.remove('on'); ['lookSheet','pendSheet'].forEach(i=>document.getElementById(i).classList.remove('on')); }
+setTimeout(()=>{const h=document.getElementById('hint'); if(h)h.style.opacity='0';},4000);
+</script>
+</body>
+</html>
