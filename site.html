@@ -48,7 +48,7 @@ body{ background:var(--bg); color:var(--ink); font-family:Georgia,"Gelasio",seri
 .divider .ddates{ font-size:12px; letter-spacing:2px; text-transform:uppercase; color:var(--gold); margin-top:10px }
 .divider .depi{ font-size:16px; line-height:1.6; color:var(--soft); font-style:italic; max-width:32ch; margin-top:22px; border-top:1px solid var(--bord); padding-top:20px }
 
-.ph{ display:flex; align-items:flex-start; gap:12px; margin:2px 2px 12px } .phL{ flex:1; min-width:0 } .phtop{ display:flex; gap:12px; align-items:flex-start }
+.ph{ display:flex; align-items:flex-start; gap:12px; margin:2px 2px 12px } .phL{ flex:1; min-width:0; display:flex; flex-direction:column; min-height:130px } .phtop{ display:flex; gap:12px; align-items:flex-start }
 .ph .num{ font-size:50px; line-height:.8; color:var(--ac); font-weight:bold }
 .ph .mo{ font-size:12px; color:var(--soft); text-transform:uppercase; letter-spacing:2px; margin-top:4px }
 .ph .mid{ flex:1; min-width:0 } .ph .dow{ font-size:13px; color:var(--soft) }
@@ -140,7 +140,7 @@ body{ background:var(--bg); color:var(--ink); font-family:Georgia,"Gelasio",seri
 .bcap{ font-size:14px; color:var(--ink); line-height:1.45 }
 .bastempty{ font-size:13px; color:var(--soft) }
 .tool.priv{ display:none } body.canedit .tool.priv{ display:flex }
-.wxstrip{ margin:8px 0 0 } .wxrow{ display:flex; gap:6px } .wxc{ flex:1; display:flex; flex-direction:row; align-items:center; justify-content:center; gap:7px; padding:7px 4px; border:1px solid var(--bord); border-radius:10px; background:var(--card) } .wxi{ color:var(--soft); line-height:0 } .wxi svg{ width:19px; height:19px; display:block } .wxtx{ display:flex; flex-direction:column; line-height:1.1 } .wxp{ font-size:9px; color:var(--soft); letter-spacing:.03em; text-transform:uppercase } .wxt{ font-size:14px; font-weight:600; color:var(--ink) } .wxlab{ text-align:center; font-size:10px; color:var(--soft); margin-top:3px; letter-spacing:.03em } .wxstrip.live .wxlab{ color:var(--ac) }
+.wxstrip{ margin:auto 0 0 } .wxrow{ display:flex; gap:6px } .wxc{ flex:1; display:flex; flex-direction:row; align-items:center; justify-content:center; gap:7px; padding:7px 4px; border:1px solid var(--bord); border-radius:10px; background:var(--card) } .wxi{ color:var(--soft); line-height:0 } .wxi svg{ width:19px; height:19px; display:block } .wxtx{ display:flex; flex-direction:column; line-height:1.1 } .wxp{ font-size:9px; color:var(--soft); letter-spacing:.03em; text-transform:uppercase } .wxt{ font-size:14px; font-weight:600; color:var(--ink) } .wxlab{ text-align:center; font-size:10px; color:var(--soft); margin-top:3px; letter-spacing:.03em } .wxstrip.live .wxlab{ color:var(--ac) }
 .tab svg{ width:17px; height:17px; display:inline-block; vertical-align:-3px }
 </style>
 </head>
