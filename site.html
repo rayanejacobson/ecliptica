@@ -128,6 +128,7 @@ body{ background:var(--bg); color:var(--ink); font-family:Georgia,"Gelasio",seri
 .bmeta{ font-size:11px; letter-spacing:1.5px; text-transform:uppercase; color:var(--ac); margin-bottom:4px }
 .bcap{ font-size:14px; color:var(--ink); line-height:1.45 }
 .bastempty{ font-size:13px; color:var(--soft) }
+.tool.priv{ display:none } body.canedit .tool.priv{ display:flex }
 </style>
 </head>
 <body>
@@ -622,7 +623,7 @@ function rDay(p,i){ const d=p.d; const wk=d.dow.split('\u00b7')[0].trim(); const
     if(it.kind==='hotel') return `<div class="ritem"><span class="ri">${ICON.hotel}</span><span class="rt">${it.time||''}</span><span>${it.text}</span></div>`;
     return `<div class="ritem"><span class="ri">${ICON[it.mode]||ICON.move}</span><span class="rt">${it.time||''}</span><span>${it.text}${it.opt?` <span class="opt">${it.opt}</span>`:''}</span></div>`;
   }).join('');
-  const tools=`<div class="tools"><div class="tool robtn" onclick="toggleRot(this)">${ICON.rot}</div></div>`;
+  const tools=`<div class="tools">${look&&HAVE_LOOKS?`<div class="tool priv" onclick="openLook(${i})">${ICON.look}</div>`:''}<div class="tool priv" onclick="openPend(${i})">${ICON.pend}</div><div class="tool robtn" onclick="toggleRot(this)">${ICON.rot}</div></div>`;
   return pg(p,`<div class="ph"><div class="num">${num}<div class="mo">${mo}</div></div><div class="mid"><div class="dow">${wk}</div><h1>${d.title}</h1><div class="where">${d.city}</div>${chip}</div>${tools}</div><div class="tagline">${d.tagline}</div><div class="seq">${body}</div>`); }
 
 const deck=document.getElementById('deck');
@@ -646,7 +647,7 @@ let _dx=0,_dy=0,_moved=false;
 document.addEventListener('pointerdown',e=>{ _dx=e.clientX; _dy=e.clientY; _moved=false; },{passive:true});
 document.addEventListener('pointermove',e=>{ if(Math.abs(e.clientX-_dx)>10||Math.abs(e.clientY-_dy)>10) _moved=true; },{passive:true});
 function flip(el){ if(event.target.closest('.addm')||event.target.closest('.up'))return; if(_moved && event.target.closest('.ctrack'))return; el.classList.toggle('flip'); const inner=el.querySelector('.inner'); if(el.classList.contains('flip')) setH(el); else inner.style.height=''; }
-const K=new URLSearchParams(location.search).get('k')||''; let CANEDIT=false; const PHOTOS={}; let BAST=[];
+const K=new URLSearchParams(location.search).get('k')||''; let CANEDIT=false; const PHOTOS={}; let BAST=[]; const HAVE_LOOKS=false;
 async function apiPhoto(blob){ const r=await fetch('/api/photo?k='+encodeURIComponent(K),{method:'POST',headers:{'content-type':blob.type||'image/jpeg'},body:blob}); if(!r.ok) throw new Error('upload '+r.status); return r.json(); }
 async function apiJSON(path,obj){ const r=await fetch(path+'?k='+encodeURIComponent(K),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(obj)}); if(!r.ok) throw new Error('save '+r.status); return r.json(); }
 function camLabel(key,cls){ return `<label class="${cls}" onclick="event.stopPropagation()">${ICON.cam}<input type="file" accept="image/*" multiple onchange="upPhoto(event,'${key}')"></label>`; }
@@ -687,6 +688,7 @@ function renderBastList(src){ const el=document.getElementById('bastList'); if(!
     const dd=fmtd(it.data), loc=it.local?esc(it.local):''; const meta=(dd||loc)?`<div class="bmeta">${[dd,loc].filter(Boolean).join(' · ')}</div>`:''; const cap=it.cap?`<div class="bcap">${esc(it.cap)}</div>`:'';
     const txt=(meta||cap)?`<div class="btext">${meta}${cap}</div>`:''; return `<div class="bentry">${car}${txt}</div>`; }).join(''); }
 (async()=>{ try{ if(K){ const r=await fetch('/api/check?k='+encodeURIComponent(K)); CANEDIT=r.ok && ((await r.json()).ok===true); } }catch(_){}
+  if(CANEDIT) document.body.classList.add('canedit');
   paintComposer();
   try{ const r=await fetch('/api/data'); if(r.ok){ const d=await r.json(); Object.assign(PHOTOS, d.fotos||{}); BAST=d.bastidores||[]; } }catch(_){}
   paintAllBacks(); renderBastList(BAST); })();
