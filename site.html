@@ -216,6 +216,7 @@ const BOOK = [
    weather:[{per:'Manhã',k:'manha',t:'4°C',d:'Sol, frio seco',ic:'sun'},{per:'Tarde',k:'tarde',t:'9°C',d:'Sol entre nuvens',ic:'cloudsun'},{per:'Noite',k:'noite',t:'1°C',d:'Limpo, ~0° na virada',ic:'moon'}],
    pre:'<b>Antes (já resolvido):</b> reserva do quimono (Aiwafuku) e do chá (Maikoya) confirmadas.',
    check:[
+     {t:'Pagar o ônibus do dia 9 numa Family Mart (até 4/1)', s:'¥3.000 em dinheiro. Códigos: 20020 e 810196763123 — senão a reserva cancela'},
      {t:'Levar as confirmações', s:'Quimono (Aiwafuku) e chá (Maikoya) — no celular já serve'},
      {t:'Vestir heattech por baixo', s:'Faz toda diferença de quimono no frio'},
      {t:'Kairo (bolsinhas de calor) na bolsa', s:'Compra em qualquer konbini'},
@@ -404,7 +405,7 @@ const BOOK = [
   {type:'day', dow:'Sexta · 9 jan', city:'Nagoya → Kawaguchiko', title:'A Toyota e a estrada pro <span>Fuji</span>', tagline:'O museu de manhã, o lago ao anoitecer',
    weather:[{per:'Manhã',k:'manha',t:'4°C',d:'Sol em Nagoya',ic:'sun'},{per:'Tarde',k:'tarde',t:'6°C',d:'Viagem',ic:'cloudsun'},{per:'Noite',k:'noite',t:'-2°C',d:'Kawaguchiko, gelado',ic:'moon'}],
    check:[
-     {t:'Comprar no Japão o trem-bala e o ônibus pro Fuji', s:'Trem-bala na máquina; ônibus no guichê/konbini'},
+     {t:'Comprar o trem-bala Nagoya → Mishima na hora', s:'Máquina/balcão JR — pegar um que chegue em Mishima antes das 16h'},
      {t:'Confirmar o Mizno Hotel até 1/01', s:'O quarto com vista do Fuji'}
    ],
    seq:[
@@ -412,8 +413,9 @@ const BOOK = [
      {kind:'move', p:'manha', mode:'train', time:'~8h40', text:'Metrô/trem até o Techno Museum, ~15 min — ¥210 (R$8).'},
      {kind:'stop', p:'manha', time:'~9h', title:'Museu da Toyota (Techno Museum)', desc:'A história e a engenharia da Toyota, dos teares às montadoras — você fez questão de ver.', url:'https://www.tcmit.org/english/', img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-toyota.webp', key:'jp-toyota', cap:'Museu da Toyota'},
      {kind:'meal', p:'tarde', time:'~12h30', title:'Almoço', sub:'Na estação de Nagoya, antes de viajar'},
-     {kind:'move', p:'tarde', mode:'train', time:'~13h30', text:'Pra Kawaguchiko: trem-bala Nagoya → Mishima (~1h, ~¥6.000/R$215) e, na saída Sul de Mishima, o ônibus Mishima–Kawaguchiko Liner até Kawaguchiko (~1h30, ¥2.500/R$90; sai a cada 2h). Total ~3h-3h30. Nenhum comprado — o trem-bala compra no balcão/máquina da JR na hora; só casar o ônibus com o horário do trem.'},
-     {kind:'hotel', p:'noite', time:'~17h30', text:'<b>Check-in — Mizno Hotel (Kawaguchiko)</b>. Quarto com varanda e vista do Fuji e do lago.'},
+     {kind:'move', p:'tarde', mode:'train', time:'~14h20', text:'Trem-bala Nagoya → Mishima (~1h, ~¥6.000/R$215) — comprar na máquina/balcão da JR na hora, pegando um que chegue antes das 16h.'},
+     {kind:'move', p:'tarde', mode:'bus', time:'16h20', text:'Em Mishima (saída Sul, plataforma 2), ônibus Mishima → Kawaguchiko. Já reservado (assento 01A), chega 17h50. ¥3.000 pago na Family Mart.'},
+     {kind:'hotel', p:'noite', time:'~18h', text:'<b>Check-in — Mizno Hotel (Kawaguchiko)</b>. Quarto com varanda e vista do Fuji e do lago.'},
      {kind:'meal', p:'noite', time:'~19h', title:'Jantar', sub:'Em Kawaguchiko'}
    ]},
 
