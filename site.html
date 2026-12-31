@@ -161,7 +161,6 @@ body.canedit .voicefab{ display:inline-flex }
 <div class="scrim" id="scrim" onclick="closeSheets()"></div>
 <div class="sheet" id="lookSheet"><div class="grab"></div><h2>Look do dia</h2><p class="sub">A temperatura mostrada é a média para a data.</p><div id="lookBody"></div></div>
 <div class="sheet" id="pendSheet"><div class="grab"></div><h2>Pendências do dia</h2><p class="sub">Toque para marcar o que já resolveu.</p><div id="pendBody"></div></div>
-<a class="voicefab" href="https://elevenlabs.io/app/talk-to?agent_id=agent_7401mb4nc06ge2grw7kf4fsp5fqy" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2.5 14.1 9.9 21.5 12 14.1 14.1 12 21.5 9.9 14.1 2.5 12 9.9 9.9"/></svg>Polaris</a>
 
 <script>
 const BOOK = [
@@ -729,8 +728,9 @@ function renderBastList(src){ const el=document.getElementById('bastList'); if(!
   el.innerHTML=items.map(it=>{ const ids=it.ids||[]; const car=ids.length?`<div class="bcar"><div class="bctrack">${ids.map(id=>`<img src="${/^https?:/.test(id)?id:'/foto/'+encodeURIComponent(id)}">`).join('')}</div></div>`:'';
     const dd=fmtd(it.data), loc=it.local?esc(it.local):''; const meta=(dd||loc)?`<div class="bmeta">${[dd,loc].filter(Boolean).join(' · ')}</div>`:''; const cap=it.cap?`<div class="bcap">${esc(it.cap)}</div>`:'';
     const txt=(meta||cap)?`<div class="btext">${meta}${cap}</div>`:''; return `<div class="bentry">${car}${txt}</div>`; }).join(''); }
+function mountPolaris(){ if(window.__polaris)return; window.__polaris=1; const el=document.createElement('elevenlabs-convai'); el.setAttribute('agent-id','agent_7401mb4nc06ge2grw7kf4fsp5fqy'); document.body.appendChild(el); const s=document.createElement('script'); s.src='https://unpkg.com/@elevenlabs/convai-widget-embed'; s.async=true; s.type='text/javascript'; document.body.appendChild(s); }
 (async()=>{ try{ if(K){ const r=await fetch('/api/check?k='+encodeURIComponent(K)); CANEDIT=r.ok && ((await r.json()).ok===true); } }catch(_){}
-  if(CANEDIT) document.body.classList.add('canedit');
+  if(CANEDIT){ document.body.classList.add('canedit'); mountPolaris(); }
   paintComposer();
   try{ const r=await fetch('/api/data'); if(r.ok){ const d=await r.json(); Object.assign(PHOTOS, d.fotos||{}); BAST=d.bastidores||[]; } }catch(_){}
   paintAllBacks(); renderBastList(BAST); updateWeather(); })();
