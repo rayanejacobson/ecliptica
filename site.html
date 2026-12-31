@@ -147,6 +147,10 @@ body{ background:var(--bg); color:var(--ink); font-family:Georgia,"Gelasio",seri
 .tool.priv{ display:none } body.canedit .tool.priv{ display:flex }
 .wxstrip{ margin:auto 0 0 } .wxrow{ display:flex; gap:6px } .wxc{ flex:1; display:flex; flex-direction:row; align-items:center; justify-content:center; gap:7px; padding:7px 4px; border:1px solid var(--bord); border-radius:10px; background:var(--card) } .wxi{ color:var(--soft); line-height:0 } .wxi svg{ width:19px; height:19px; display:block } .wxtx{ display:flex; flex-direction:column; line-height:1.1 } .wxp{ font-size:9px; color:var(--soft); letter-spacing:.03em; text-transform:uppercase } .wxt{ font-size:14px; font-weight:600; color:var(--ink) } .wxlab{ text-align:center; font-size:10px; color:var(--soft); margin-top:3px; letter-spacing:.03em } .wxstrip.live .wxlab{ color:var(--ac) }
 .tab svg{ width:17px; height:17px; display:inline-block; vertical-align:-3px }
+.voicefab{ display:none; position:fixed; left:14px; bottom:24px; z-index:18; align-items:center; gap:8px; padding:11px 15px; background:#b5322a; color:#fff; text-decoration:none; border-radius:30px; font-family:system-ui,sans-serif; font-size:12.5px; font-weight:600; letter-spacing:.2px; box-shadow:0 4px 16px rgba(0,0,0,.28) }
+body.canedit .voicefab{ display:inline-flex }
+.voicefab svg{ width:17px; height:17px; display:block }
+.voicefab:active{ transform:scale(.96) }
 </style>
 </head>
 <body>
@@ -157,6 +161,7 @@ body{ background:var(--bg); color:var(--ink); font-family:Georgia,"Gelasio",seri
 <div class="scrim" id="scrim" onclick="closeSheets()"></div>
 <div class="sheet" id="lookSheet"><div class="grab"></div><h2>Look do dia</h2><p class="sub">A temperatura mostrada é a média para a data.</p><div id="lookBody"></div></div>
 <div class="sheet" id="pendSheet"><div class="grab"></div><h2>Pendências do dia</h2><p class="sub">Toque para marcar o que já resolveu.</p><div id="pendBody"></div></div>
+<a class="voicefab" href="https://elevenlabs.io/app/talk-to?agent_id=agent_7401mb4nc06ge2grw7kf4fsp5fqy" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2.5 14.1 9.9 21.5 12 14.1 14.1 12 21.5 9.9 14.1 2.5 12 9.9 9.9"/></svg>Polaris</a>
 
 <script>
 const BOOK = [
