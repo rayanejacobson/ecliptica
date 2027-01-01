@@ -729,7 +729,7 @@ function renderBastList(src){ const el=document.getElementById('bastList'); if(!
     const dd=fmtd(it.data), loc=it.local?esc(it.local):''; const meta=(dd||loc)?`<div class="bmeta">${[dd,loc].filter(Boolean).join(' · ')}</div>`:''; const cap=it.cap?`<div class="bcap">${esc(it.cap)}</div>`:'';
     const txt=(meta||cap)?`<div class="btext">${meta}${cap}</div>`:''; return `<div class="bentry">${car}${txt}</div>`; }).join(''); }
 function mountPolaris(){ if(window.__polaris)return; window.__polaris=1;
-  const APP='https://polaris-teste-som.rayass.workers.dev';
+  const APP='https://polaris.rayass.workers.dev/?k='+encodeURIComponent(new URLSearchParams(location.search).get('k')||'');
   const fab=document.createElement('button'); fab.className='voicefab'; fab.type='button';
   fab.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 11a7 7 0 0 1-14 0"/><line x1="12" y1="18" x2="12" y2="22"/></svg> Polaris';
   document.body.appendChild(fab);
