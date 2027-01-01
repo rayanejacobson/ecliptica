@@ -728,7 +728,19 @@ function renderBastList(src){ const el=document.getElementById('bastList'); if(!
   el.innerHTML=items.map(it=>{ const ids=it.ids||[]; const car=ids.length?`<div class="bcar"><div class="bctrack">${ids.map(id=>`<img src="${/^https?:/.test(id)?id:'/foto/'+encodeURIComponent(id)}">`).join('')}</div></div>`:'';
     const dd=fmtd(it.data), loc=it.local?esc(it.local):''; const meta=(dd||loc)?`<div class="bmeta">${[dd,loc].filter(Boolean).join(' · ')}</div>`:''; const cap=it.cap?`<div class="bcap">${esc(it.cap)}</div>`:'';
     const txt=(meta||cap)?`<div class="btext">${meta}${cap}</div>`:''; return `<div class="bentry">${car}${txt}</div>`; }).join(''); }
-function mountPolaris(){ if(window.__polaris)return; window.__polaris=1; const el=document.createElement('elevenlabs-convai'); el.setAttribute('agent-id','agent_7401mb4nc06ge2grw7kf4fsp5fqy'); document.body.appendChild(el); const s=document.createElement('script'); s.src='https://unpkg.com/@elevenlabs/convai-widget-embed'; s.async=true; s.type='text/javascript'; document.body.appendChild(s); }
+function mountPolaris(){ if(window.__polaris)return; window.__polaris=1;
+  const APP='https://polaris-teste-som.rayass.workers.dev';
+  const fab=document.createElement('button'); fab.className='voicefab'; fab.type='button';
+  fab.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 11a7 7 0 0 1-14 0"/><line x1="12" y1="18" x2="12" y2="22"/></svg> Polaris';
+  document.body.appendChild(fab);
+  const ov=document.createElement('div'); ov.id='polov'; ov.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center';
+  ov.innerHTML='<div style="position:relative;width:min(440px,94vw);height:min(780px,92vh);background:#1a1a1f;border-radius:18px;overflow:hidden;box-shadow:0 14px 50px rgba(0,0,0,.55)"><div style="position:absolute;top:0;left:0;right:0;height:38px;display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:0 10px;z-index:2"><a id="polnew" href="'+APP+'" target="_blank" rel="noopener" style="color:#ddd;font:600 12px system-ui;text-decoration:none;opacity:.85">abrir em nova aba \u2197</a><button id="polx" type="button" style="background:rgba(0,0,0,.45);color:#fff;border:0;width:30px;height:30px;border-radius:50%;font-size:18px;line-height:1;cursor:pointer">\u00d7</button></div><iframe id="polif" allow="microphone; autoplay" style="width:100%;height:100%;border:0"></iframe></div>';
+  document.body.appendChild(ov);
+  const ifr=ov.querySelector('#polif');
+  fab.onclick=function(){ if(!ifr.src) ifr.src=APP; ov.style.display='flex'; };
+  ov.querySelector('#polx').onclick=function(){ ov.style.display='none'; };
+  ov.addEventListener('click',function(e){ if(e.target===ov) ov.style.display='none'; });
+}
 (async()=>{ try{ if(K){ const r=await fetch('/api/check?k='+encodeURIComponent(K)); CANEDIT=r.ok && ((await r.json()).ok===true); } }catch(_){}
   if(CANEDIT){ document.body.classList.add('canedit'); mountPolaris(); }
   paintComposer();
