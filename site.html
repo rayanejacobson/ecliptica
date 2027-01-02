@@ -280,10 +280,13 @@ const BOOK = [
    seq:[
      {kind:'hotel', p:'manha', time:'~9h30', text:'<b>Check-out do APA</b> (até 10h) — guardar as malas no locker da Estação de Kyoto.'},
      {kind:'move', p:'manha', mode:'train', time:'~10h', text:'JR linha Nara (rápido Miyakoji) até Nara, ~45 min — ¥720 (R$26).'},
-     {kind:'stop', p:'manha', time:'~11h', title:'Todai-ji &amp; os cervos', desc:'O Grande Buda num dos maiores templos de madeira do mundo, e os cervos soltos pelo parque de Nara.', url:'https://www.todaiji.or.jp/en/', img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-todaiji.webp', key:'jp-todaiji', cap:'Todai-ji e os cervos'},
-     {kind:'meal', p:'tarde', time:'~13h', title:'Almoço', sub:'Em Nara'},
+     {kind:'stop', p:'manha', time:'~10h50', title:'Kōfuku-ji', desc:'O pagode de 5 andares e o Tesouro Nacional (a famosa estátua do Ashura), no caminho pro parque. Opcional, dá pra passar rápido.'},
+     {kind:'stop', p:'manha', time:'~11h', title:'Todai-ji &amp; os cervos', desc:'O Grande Buda num dos maiores templos de madeira do mundo, e os cervos soltos pelo parque de Nara. O biscoito dos cervos (shika senbei) é de trigo — lavar as mãos depois.', url:'https://www.todaiji.or.jp/en/', img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-todaiji.webp', key:'jp-todaiji', cap:'Todai-ji e os cervos'},
+     {kind:'stop', p:'tarde', time:'~12h30', title:'Nigatsu-dō', desc:'Salão na encosta logo atrás do Todai-ji, com uma varanda de vista linda de Nara (entrada gratuita). Opcional.'},
+     {kind:'meal', p:'tarde', time:'~13h', title:'Almoço', sub:'Em Nara — sem glúten: onwa (100% GF)'},
      {kind:'move', p:'tarde', mode:'walk', time:'~14h', text:'A pé pelo parque até o Kasuga Taisha, ~15 min.'},
      {kind:'stop', p:'tarde', time:'~14h15', title:'Kasuga Taisha', desc:'O santuário das mil lanternas de pedra e bronze, na mata.', url:'https://www.kasugataisha.or.jp/', img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-kasuga.webp', key:'jp-kasuga', cap:'Kasuga Taisha'},
+     {kind:'stop', p:'tarde', time:'~15h15', title:'Isuien (ou Yoshikien)', desc:'Um jardim de passeio sereno perto do Todai-ji — o Yoshikien ao lado é gratuito. Dá pra só dar uma passada rápida.'},
      {kind:'move', p:'tarde', mode:'walk', time:'~15h30', text:'~20 min a pé até Naramachi.'},
      {kind:'stop', p:'tarde', time:'~15h45', title:'Naramachi', desc:'O antigo bairro de mercadores, de ruelas e casas de madeira.', url:null, img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/jp-naramachi.webp', key:'jp-naramachi', cap:'Naramachi'},
      {kind:'move', p:'tarde', mode:'train', time:'~17h30', text:'JR de volta à Estação de Kyoto, ~45 min — ¥720 (R$26).'},
@@ -541,7 +544,7 @@ const BOOK = [
      {kind:'meal', p:'noite', time:'~20h', title:'Jantar', sub:'Buttes-Chaumont (19º)'}
    ]},
 
-  {type:'day', dow:'Sábado · 16 jan', city:'Paris', title:'<span>Maison&Objet</span>', tagline:'A feira o dia todo, e a noite de luz',
+  {type:'day', dow:'Sábado · 16 jan', city:'Paris', title:'<span>Maison&Objet</span>', tagline:'A feira o dia todo, e a música à noite',
    weather:[{per:'Manhã',k:'manha',t:'3°C',d:'Cinza',ic:'cloud'},{per:'Tarde',k:'tarde',t:'7°C',d:'Nublado',ic:'cloud'},{per:'Noite',k:'noite',t:'2°C',d:'Frio',ic:'moon'}],
    check:[
      {t:'Ingresso da Maison&Objet já resolvido', s:''},
@@ -553,8 +556,8 @@ const BOOK = [
      {kind:'stop', p:'manha', time:'~9h30', title:'Maison&Objet', desc:'A grande feira de design e decoração — o dia inteiro em Villepinte.', url:'https://www.maison-objet.com/en/paris', img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/fr-maison.webp', key:'fr-maison', cap:'Maison&Objet'},
      {kind:'meal', p:'tarde', time:'~13h', title:'Almoço', sub:'Na feira'},
      {kind:'move', p:'noite', mode:'train', time:'~18h', text:'RER B de volta a Paris, ~35 min — ~€6 (R$35).'},
-     {kind:'stop', p:'noite', time:'~20h', title:'Atelier des Lumières', desc:'Uma noite de arte imersiva (ou um passeio pelo Canal Saint-Martin / Belleville).', url:'https://www.atelier-lumieres.com/en', img:'https://raw.githubusercontent.com/rayanejacobson/ecliptica/main/web/fr-lumieres.webp', key:'fr-lumieres', cap:'Atelier des Lumières'},
-     {kind:'meal', p:'noite', time:'~21h30', title:'Jantar', sub:'Em Paris'}
+     {kind:'stop', p:'noite', time:'20h', title:'Concerto na Philharmonie de Paris', desc:'Éclats John Adams — London Symphony Orchestra, reg. Simon Rattle, com o pianista Víkingur Ólafsson. 1er Balcon, Cat. 1. Prédio do Jean Nouvel, no 19º (metrô Porte de Pantin).', url:'https://philharmoniedeparis.fr/'},
+     {kind:'meal', p:'noite', time:'~22h', title:'Jantar tardio', sub:'Em Belleville, depois do concerto'}
    ]},
 
   {type:'day', dow:'Domingo · 17 jan', city:'Paris', title:'Orsay e o <span>Marais</span>', tagline:'Mary Cassatt de manhã, as soldes à tarde',
